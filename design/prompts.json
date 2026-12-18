@@ -1,0 +1,41 @@
+{
+  "suffix": "Premium industrial product photography, soft controlled studio light. No text, no logos, no coins, no padlocks, no shields, no people.",
+  "assets": {
+    "hero": {
+      "size": "1536x1024",
+      "prompt": "A monumental, precision-engineered cryptographic chamber made of translucent lemon-yellow optical acrylic, warm-white ceramic and subtle polished metal. A distinctive folded geometric structure conceals a mysterious inner core. The object appears to float just above a pristine ivory studio surface. Sophisticated spectral refraction creates subtle cyan, lime and pale lavender reflections. Photorealistic materials, sculptural silhouette. The object occupies the right side of the frame, leaving generous negative space toward the left."
+    },
+    "commit": {
+      "size": "1536x1024",
+      "prompt": "A series of precision-machined opaque yellow geometric envelopes and sealed modular containers standing in an elegant architectural arrangement on an ivory studio surface. Each has the same exterior dimensions but conceals unknown information. Subtle cryptographic patterns engraved into their surfaces, without readable text."
+    },
+    "reveal": {
+      "size": "1536x1024",
+      "prompt": "An exploded-view industrial design sculpture of transparent cyan optical glass, translucent lime acrylic and white ceramic. A previously sealed geometric object unfolds into multiple floating layers, exposing its interior. Mathematically precise layered geometry, controlled spectral refraction, warm ivory studio."
+    },
+    "settle": {
+      "size": "1536x1024",
+      "prompt": "A modern sculptural installation of precise yellow, white and transparent geometric modules in an evenly balanced architectural grid. Elements of different original sizes are represented through proportionally distributed components. Contemporary Swiss design."
+    },
+    "open": {
+      "size": "1536x1024",
+      "prompt": "A sophisticated structure of two interconnected transparent reservoirs filled with carefully arranged abstract geometric elements, representing a balanced exchange system. White ceramic, optical glass, vibrant yellow details, small accents of acid lime, engineered connections."
+    },
+    "privacy": {
+      "size": "1536x1024",
+      "prompt": "Two contrasting geometric objects in a split composition. Left, a completely opaque yellow ceramic structure conceals its contents. Right, a transparent ice-blue optical glass structure reveals its internal geometry. Minimal ivory environment."
+    },
+    "fairness": {
+      "size": "1536x1024",
+      "prompt": "An abstract comparison between an uneven descending arrangement of yellow architectural blocks and a perfectly aligned horizontal arrangement of equal-height precision-machined modules. Clean ivory studio, controlled yellow accents."
+    },
+    "security": {
+      "size": "1024x1024",
+      "prompt": "A precision-engineered transparent optical glass enclosure surrounding a small sculptural yellow core, with visible mechanical interlocking components. Inspectable internal structure, pale mint background."
+    },
+    "closing": {
+      "size": "1536x1024",
+      "prompt": "A sculptural arrangement of translucent golden-yellow optical structures and warm ceramic geometric objects over a near-black graphite studio surface. Cinematic lighting, subtle reflections, strong architectural silhouette, negative space on the left."
+    }
+  }
+}
