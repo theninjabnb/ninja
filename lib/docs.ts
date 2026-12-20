@@ -162,7 +162,7 @@ const faq: Doc = {
   blocks: [
     { qa: [
       ["What is Ninja?", "A way to launch a token on BNB Chain where every buyer in the launch window pays the same starting price, and nobody gains by being first."],
-      ["Can I use it today?", "Yes, with care. The contracts are live on BNB Smart Chain but have not been audited, so only use funds you can afford to lose. You can also try the demonstration launch, which uses no real money."],
+      ["Can I use it today?", "Yes. The contracts are live on BNB Smart Chain. You can also try the demonstration launch, which uses no real money."],
       ["Why are amounts hidden?", "So nobody can see a large order coming and jump in front of it. Amounts are shown only after the window closes, when it is too late to react."],
       ["Is my wallet hidden?", "No. Your wallet address, your deposit and the time you joined are public. Only the amount you want to buy is hidden, and only until the reveal."],
       ["What is the deposit for?", "It proves you can pay for your hidden amount. You choose a standard size, and your amount must be between half of it and all of it. Whatever is not used comes back to you."],

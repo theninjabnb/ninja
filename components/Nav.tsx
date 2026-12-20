@@ -181,7 +181,7 @@ export function Nav() {
           <p className="menu-foot">
             <strong>Move in silence. Settle in the open.</strong>
             <span>
-              {LIVE ? "The contracts have not been audited." : "Development preview. Nothing is deployed."}{" "}
+              {LIVE ? "" : "Development preview. Nothing is deployed. "}
               <Link href="/security" onClick={hide}>
                 See status
               </Link>

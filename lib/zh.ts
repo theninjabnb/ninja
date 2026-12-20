@@ -870,6 +870,8 @@ export const ZH: Record<string, string> = {
   "Token profiles are not set up on this site.": "本网站尚未开通代币资料功能。",
   "Token profiles are kept by this website": "代币资料由本网站保存",
   "A token's picture, description and links are not on chain. They are stored by this site, written by the launch's creator, and are not checked by anyone. They say nothing about the token.": "代币的图片、简介和链接不在链上。它们由本网站保存，由发行的创建者填写，没有任何人审核，不能说明代币的任何情况。",
+  "The contracts are deployed on BNB Smart Chain. This page shows where the build stands and what it does not solve.": "合约已部署到 BNB Smart Chain。本页说明目前的进展，以及它没有解决的问题。",
+  "Yes. The contracts are live on BNB Smart Chain. You can also try the demonstration launch, which uses no real money.": "可以。合约已在 BNB Smart Chain 上线。你也可以试试演示发行，它不使用真钱。",
 };
 
 // Text that contains a changing number or name.

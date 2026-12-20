@@ -26,10 +26,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <a href="#main" className="skip">Skip to content</a>
-        <p className="status">
-          {LIVE ? (IS_TEST ? "Test version. It runs on a test network with funds that have no value." : "The contracts have not been independently audited. Only use funds you can afford to lose.") : "Development preview. No contracts are deployed and nothing here moves funds."}{" "}
-          <Link href="/security">See status</Link>
-        </p>
+        {(!LIVE || IS_TEST) && (
+          <p className="status">
+            {LIVE ? "Test version. It runs on a test network with funds that have no value." : "Development preview. No contracts are deployed and nothing here moves funds."}{" "}
+            <Link href="/security">See status</Link>
+          </p>
+        )}
         <Translator />
         <Nav />
         <main id="main">{children}</main>

@@ -65,10 +65,10 @@ function Gate({ children }: { children: React.ReactNode }) {
 }
 
 export function TestBanner() {
-  if (!LIVE) return null;
+  if (!LIVE || !IS_TEST) return null;
   return (
     <p className="note live-note">
-      <strong>{CHAIN_LABEL}.</strong> {IS_TEST ? "This uses test funds with no value." : "These contracts have not been independently audited. Only use funds you can afford to lose."}
+      <strong>{CHAIN_LABEL}.</strong> This uses test funds with no value.
     </p>
   );
 }

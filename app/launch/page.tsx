@@ -31,7 +31,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/launch">): 
   const p = typeof a === "string" && isAddress(a) ? await preview(a) : null;
   if (!p) return { title: "Launch" };
   const title = `${p.name} (${p.symbol})`;
-  const description = `${p.name} is launching on Ninja with hidden bids and one price for everyone. The contracts are not audited.`;
+  const description = `${p.name} is launching on Ninja with hidden bids and one price for everyone.`;
   return {
     title,
     description,

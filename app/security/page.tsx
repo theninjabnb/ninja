@@ -11,7 +11,7 @@ export default function Security() {
       <div className="page-top">
         <div>
           <h1>Security and build status</h1>
-          <p className="lede">The contracts are deployed on BNB Smart Chain. They have not been independently audited. Only use funds you can afford to lose.</p>
+          <p className="lede">The contracts are deployed on BNB Smart Chain. This page shows where the build stands and what it does not solve.</p>
         </div>
         <Image src={art} alt="A yellow core held in gimbal rings inside a clear glass case with visible fixings" preload sizes="(min-width: 901px) 420px, 100vw" />
       </div>
