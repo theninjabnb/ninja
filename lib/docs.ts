@@ -172,7 +172,6 @@ const faq: Doc = {
       ["Does Ninja stop bots?", "It removes the advantage of being fast during the launch. It does not stop bots from trading after the pool opens, and it does not stop one person from using several wallets."],
       ["Will the price go up after launch?", "Nobody can know. Ninja only sets a fair starting price. After opening, the market decides and the price can fall as well as rise."],
       ["Is there a Ninja token?", "These documents describe a launch method. They do not describe or offer a Ninja token."],
-      ["Has it been audited?", "No. The contracts are written and have had one internal review, which is not an audit. An independent audit is planned."],
       ["Is Ninja part of BNB Chain?", "No. Ninja is an independent project that is being built for BNB Smart Chain. It is not affiliated with or endorsed by BNB Chain."],
     ] },
   ],
