@@ -8,14 +8,13 @@ import { CHAIN, CHAIN_LABEL, FACTORY, LIVE, publicClient } from "@/lib/chain";
 import { download } from "@/lib/kit";
 import { bnb } from "@/lib/launch";
 import { fmt, fmtPrice, parseUnits } from "@/lib/settlement";
-import { uploadImage } from "@/lib/image";
+import { NO_DETAILS, cleanDetails, detailErrors, hasDetails, saveProfile, type Details } from "@/lib/profile";
 import { explain, signer, useWallet } from "@/lib/wallet";
-import { ImagePicker, TokenImage } from "./Live";
+import { DetailFields, ImagePicker, TokenImage } from "./Token";
 
 const FIELDS = {
   name: ["Token name", "", "text"],
   symbol: ["Symbol", "", "text"],
-  link: ["Project website (optional)", "", "text"],
   supply: ["Total supply", "1000000000", "num"],
   sale: ["Tokens for sale", "450000000", "num"],
   cap: ["Raise cap, BNB", "5", "num"],
@@ -30,7 +29,7 @@ const FIELDS = {
 type Key = keyof typeof FIELDS;
 
 const STEPS: { title: string; hint: string; keys: Key[] }[] = [
-  { title: "Identity", hint: "What buyers will recognise. Name and symbol become permanent.", keys: ["name", "symbol", "link"] },
+  { title: "Identity", hint: "What buyers will recognise. Name and symbol become permanent.", keys: ["name", "symbol"] },
   { title: "Economics", hint: "The pool always receives the same number of tokens as the sale, so it opens at the price buyers paid. What is left is your creator share, locked for 30 days.", keys: ["supply", "sale", "cap", "min"] },
   { title: "Rules", hint: "These lock the moment the launch is published. Nobody can change them afterwards, including you.", keys: ["tiers", "limit", "fee", "startIn", "commit", "reveal"] },
   { title: "Review", hint: "Read every rule once more before it becomes permanent.", keys: [] },
@@ -48,6 +47,7 @@ export function Wizard() {
   const [msg, setMsg] = useState("");
   const [made, setMade] = useState<Address | null>(null);
   const [image, setImage] = useState<Blob | null>(null);
+  const [details, setDetails] = useState<Details>(NO_DETAILS);
   const [imageState, setImageState] = useState<"" | "saving" | "saved" | "failed">("");
   const [imageMsg, setImageMsg] = useState("");
   const n = (k: Key) => parseUnits(v[k]);
@@ -64,7 +64,6 @@ export function Wizard() {
   const errors: Partial<Record<Key, string>> = {};
   if (!v.name.trim()) errors.name = "Give the token a name";
   if (!/^[A-Za-z0-9]{2,10}$/.test(v.symbol)) errors.symbol = "Use 2 to 10 letters or numbers";
-  if (v.link && !/^https:\/\/\S+\.\S+/.test(v.link)) errors.link = "Start with https://";
   for (const k of ["supply", "sale", "cap", "min", "limit", "startIn", "commit", "reveal"] as const) if (!n(k)) errors[k] = "Enter a number above 0";
   if (n("fee") === null || n("fee")! > 10n * ONE) errors.fee = "Enter a number from 0 to 10";
   const creator = errors.supply || errors.sale ? null : n("supply")! - 2n * n("sale")!;
@@ -81,12 +80,15 @@ export function Wizard() {
   if (!errors.reveal && (secs("reveal") < HOUR || secs("reveal") > 30n * 24n * HOUR)) errors.reveal = "Use between 1 hour and 30 days";
   if (!errors.startIn && n("startIn")! > 30n * 24n * 60n * ONE) errors.startIn = "Use at most 30 days";
 
-  const bad = STEPS[step].keys.some((k) => errors[k]);
-  const complete = Object.keys(errors).length === 0;
+  const detailsBad = Object.keys(detailErrors(cleanDetails(details))).length > 0;
+  const bad = STEPS[step].keys.some((k) => errors[k]) || (step === 0 && detailsBad);
+  const complete = Object.keys(errors).length === 0 && !detailsBad;
+  const hasProfile = !!image || hasDetails(cleanDetails(details));
   const show = (k: Key, unit = "") => (errors[k] ? "Not set" : `${FIELDS[k][2] === "num" ? fmt(n(k)!, 0) : v[k]}${unit}`);
 
   const summary: [string, string][] = [
     ["Token image", image ? "Chosen" : "None"],
+    ["Description and links", hasDetails(cleanDetails(details)) ? "Added" : "None"],
     ["Token", errors.name ? "Not set" : `${v.name}${errors.symbol ? "" : ` (${v.symbol.toUpperCase()})`}`],
     ["Total supply", show("supply")],
     ["For sale", show("sale")],
@@ -103,11 +105,11 @@ export function Wizard() {
   // The image is saved after the launch exists, because only then is there an address to attach it to.
   async function saveImage(launch: Address) {
     const s = signer();
-    if (!s || !image) return;
+    if (!s || !hasProfile) return;
     setImageState("saving");
     setImageMsg("");
     try {
-      await uploadImage(launch, image, s);
+      await saveProfile(launch, s, image, hasDetails(cleanDetails(details)) ? cleanDetails(details) : null);
       setImageState("saved");
     } catch (e) {
       setImageState("failed");
@@ -151,7 +153,7 @@ export function Wizard() {
       if (receipt.status !== "success") setMsg("The transaction failed on chain.");
       if (launch) {
         setMade(launch);
-        if (image) void saveImage(launch);
+        if (hasProfile) void saveImage(launch);
       }
     } catch (e) {
       setMsg(explain(e));
@@ -164,17 +166,17 @@ export function Wizard() {
       <div className="panel stack">
         <h2>Your launch is published</h2>
         <p>Its rules are now permanent. Share the launch page so buyers can commit when the window opens.</p>
-        {imageState === "saving" && <p className="note" role="status">Saving the token image. Your wallet will ask for a signature, which costs nothing.</p>}
+        {imageState === "saving" && <p className="note" role="status">Saving the token profile. Your wallet will ask for a signature, which costs nothing.</p>}
         {imageState === "saved" && (
           <p className="card-id" role="status">
-            <TokenImage launch={made} symbol={v.symbol} size={48} v={1} /> Token image saved.
+            <TokenImage launch={made} symbol={v.symbol} size={48} v={1} /> Token profile saved.
           </p>
         )}
         {imageState === "failed" && (
           <div className="note stack" role="status">
-            <p>The launch is published, but the token image was not saved: {imageMsg}</p>
+            <p>The launch is published, but the token profile was not saved: {imageMsg}</p>
             <div className="btn-row">
-              <button type="button" className="btn" onClick={() => saveImage(made)}>Try saving the image again</button>
+              <button type="button" className="btn" onClick={() => saveImage(made)}>Try saving the profile again</button>
             </div>
             <p className="small">You can also add it later from the launch page with the same wallet.</p>
           </div>
@@ -229,6 +231,8 @@ export function Wizard() {
             <span className="small muted">Saved when you publish. It is kept by this website, not on chain, and cannot be changed afterwards.</span>
           </div>
         )}
+        {step === 0 && <DetailFields value={details} onChange={setDetails} />}
+        {step === 0 && <p className="small muted">The description and links are also kept by this website, not on chain. You can edit them later from the launch page.</p>}
         {step === 2 && guard !== null && (
           <p className="small muted">Guarded limit for every launch: <span className="num">{bnb(guard)}</span> BNB</p>
         )}
@@ -261,7 +265,7 @@ export function Wizard() {
                 ) : (
                   <button type="button" className="btn btn-yellow" disabled={!complete || busy} onClick={publish}>{busy ? "Waiting for your wallet" : "Publish launch"}</button>
                 ))}
-              <button type="button" className="btn btn-ghost" disabled={!complete} onClick={() => download(`${v.symbol.toUpperCase()}-launch-draft.json`, { kind: "ninja-launch-draft", ...v })}>
+              <button type="button" className="btn btn-ghost" disabled={!complete} onClick={() => download(`${v.symbol.toUpperCase()}-launch-draft.json`, { kind: "ninja-launch-draft", ...v, ...cleanDetails(details) })}>
                 Save draft as a file
               </button>
             </>
@@ -279,7 +283,7 @@ export function Wizard() {
             </div>
           ))}
         </dl>
-        <p className="small">Everything except the website becomes permanent when the launch is published. The website and the image are not stored on chain.</p>
+        <p className="small">The rules become permanent when the launch is published. The image, description and links are kept by this website, not on chain.</p>
       </aside>
     </div>
   );

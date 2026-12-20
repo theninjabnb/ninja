@@ -7,11 +7,12 @@ import { isAddress, type Address } from "viem";
 import { launchAbi } from "@/lib/abi";
 import { CHAIN, CHAIN_LABEL, IS_TEST, LIVE, explorer, publicClient, short } from "@/lib/chain";
 import { createChainKit, download, readChainKit, storeKit, storedKit, type ChainKit } from "@/lib/kit";
-import { imageUrl, prepareImage, uploadImage } from "@/lib/image";
 import { PHASE_LABEL, bnb, useBid, useLaunch, useLaunches, type LaunchInfo } from "@/lib/launch";
 import { fmt, fmtPrice, parseUnits } from "@/lib/settlement";
 import { explain, signer, useWallet } from "@/lib/wallet";
+import { hasDetails, type Details } from "@/lib/profile";
 import { PhaseMark } from "./Marks";
+import { Market, ProfileEditor, Share, TokenDetails, TokenImage, useDetails } from "./Token";
 
 const when = (t: number) => new Date(t * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const row = (k: string, v: React.ReactNode) => (
@@ -20,91 +21,6 @@ const row = (k: string, v: React.ReactNode) => (
     <dd>{v}</dd>
   </div>
 );
-
-/** A launch's picture, or its first letter when it has none. */
-export function TokenImage({ launch, symbol, size = 56, v = 0, onState }: { launch: string; symbol: string; size?: number; v?: number; onState?: (has: boolean) => void }) {
-  const [state, setState] = useState<{ key: string; has: boolean | null }>({ key: "", has: null });
-  const key = `${launch}:${v}`;
-  const has = state.key === key ? state.has : null;
-  const done = (ok: boolean) => {
-    setState({ key, has: ok });
-    onState?.(ok);
-  };
-  return (
-    <span className="token-img" style={{ width: size, height: size, fontSize: size * 0.42 }} aria-hidden="true">
-      {has !== true && (symbol[0] ?? "").toUpperCase()}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {has !== false && <img key={key} src={`${imageUrl(launch)}${v ? `?v=${v}` : ""}`} alt="" width={size} height={size} hidden={has !== true} onLoad={() => done(true)} onError={() => done(false)} />}
-    </span>
-  );
-}
-
-/** Lets a creator choose a picture. Hands back a square image ready to send. */
-export function ImagePicker({ value, onChange }: { value: Blob | null; onChange: (b: Blob | null) => void }) {
-  const [err, setErr] = useState("");
-  const [url, setUrl] = useState("");
-  return (
-    <div className="img-pick">
-      <span className="token-img" style={{ width: 72, height: 72 }} aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {value && url && <img src={url} alt="" width={72} height={72} />}
-      </span>
-      <div className="stack">
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          aria-label="Token image"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            setErr("");
-            if (!f) return onChange(null);
-            prepareImage(f).then((b) => {
-              if (url) URL.revokeObjectURL(url);
-              setUrl(URL.createObjectURL(b));
-              onChange(b);
-            }, (x) => {
-              onChange(null);
-              setErr((x as Error).message);
-            });
-          }}
-        />
-        <span className="small muted">PNG, JPEG or WebP. It is cropped to a square and shrunk to 512 pixels.</span>
-        {err && <span className="err">{err}</span>}
-      </div>
-    </div>
-  );
-}
-
-/** Shown to a launch's creator while the launch has no picture. */
-function ImageSetter({ launch, onSaved }: { launch: Address; onSaved: () => void }) {
-  const [image, setImage] = useState<Blob | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
-  async function save() {
-    const s = signer();
-    if (!s || !image) return;
-    setBusy(true);
-    setMsg("");
-    try {
-      await uploadImage(launch, image, s);
-      onSaved();
-    } catch (e) {
-      setMsg(explain(e));
-    }
-    setBusy(false);
-  }
-  return (
-    <div className="note stack">
-      <strong>This launch has no token image.</strong>
-      <ImagePicker value={image} onChange={setImage} />
-      <p className="small">Your wallet will ask for a signature, which costs nothing. The image is kept by this website, not on chain, and cannot be changed once saved.</p>
-      <div className="btn-row">
-        <button type="button" className="btn" disabled={!image || busy} onClick={save}>{busy ? "Waiting for your wallet" : "Save token image"}</button>
-      </div>
-      {msg && <p role="status">{msg}</p>}
-    </div>
-  );
-}
 
 /** Header button: connect, switch network, or show the connected wallet. Hidden until contracts are configured. */
 export function WalletButton() {
@@ -180,16 +96,45 @@ function Card({ l, mine }: { l: LaunchInfo; mine?: string }) {
   );
 }
 
+const TABS: [string, number[]][] = [
+  ["All", [0, 1, 2, 3, 4, 5]],
+  ["Upcoming", [0]],
+  ["Taking bids", [1, 2, 3]],
+  ["Trading", [4]],
+  ["Ended", [5]],
+];
+
 /** Launch list. With `mine`, only launches the connected wallet has committed to. */
 export function LiveLaunches({ mine = false }: { mine?: boolean }) {
   const w = useWallet();
   const { data, error, loading } = useLaunches(mine ? w.account : null);
+  const [tab, setTab] = useState(0);
+  const [q, setQ] = useState("");
   if (mine && !w.account) return <Gate>{null}</Gate>;
-  const list = (data ?? []).filter((x) => !mine || x.bid);
+  const all = (data ?? []).filter((x) => !mine || x.bid);
   if (loading && !data) return <p className="muted" role="status">Reading launches from the chain</p>;
   if (error && !data) return <p className="note" role="status">{error}</p>;
-  if (!list.length) return <p className="muted">{mine ? "This wallet has no commitments." : "No launches have been created yet."}</p>;
-  return <ul className="launch-grid">{list.map((x) => <Card key={x.info.address} l={x.info} mine={x.bid ? bnb(x.bid.deposit) : undefined} />)}</ul>;
+  if (!all.length) return <p className="muted">{mine ? "This wallet has no commitments." : "No launches have been created yet."}</p>;
+  const grid = (items: typeof all) => <ul className="launch-grid">{items.map((x) => <Card key={x.info.address} l={x.info} mine={x.bid ? bnb(x.bid.deposit) : undefined} />)}</ul>;
+  if (mine) return grid(all);
+  const needle = q.trim().toLowerCase();
+  const found = all.filter((x) => !needle || x.info.name.toLowerCase().includes(needle) || x.info.symbol.toLowerCase().includes(needle) || x.info.address.toLowerCase() === needle || x.info.token.toLowerCase() === needle);
+  const list = found.filter((x) => TABS[tab][1].includes(x.info.phase));
+  return (
+    <div className="stack">
+      <div className="explore-bar">
+        <div className="tabs" role="group" aria-label="Filter launches">
+          {TABS.map(([label, phases], i) => (
+            <button key={label} type="button" aria-pressed={i === tab} onClick={() => setTab(i)}>
+              {label} <span className="num">{found.filter((x) => phases.includes(x.info.phase)).length}</span>
+            </button>
+          ))}
+        </div>
+        <input type="search" value={q} placeholder="Search by name, symbol or address" aria-label="Search launches" onChange={(e) => setQ(e.target.value)} />
+      </div>
+      {list.length ? grid(list) : <p className="muted">No launches match.</p>}
+    </div>
+  );
 }
 
 export function LiveLaunch() {
@@ -206,6 +151,10 @@ export function LiveLaunch() {
   const file = useRef<HTMLInputElement>(null);
   const [hasImage, setHasImage] = useState<boolean | null>(null);
   const [imageV, setImageV] = useState(0);
+  // What the creator just saved is shown straight away: the stored copy can take a minute to catch up.
+  const [saved, setSaved] = useState<Details | null>(null);
+  const fetched = useDetails(address);
+  const details = saved ? (hasDetails(saved) ? saved : null) : fetched;
 
   if (!LIVE) return <p className="note">Launches are not available in this build: no contracts are configured.</p>;
   if (!address) return <p className="note">This link does not contain a launch address.</p>;
@@ -287,7 +236,18 @@ export function LiveLaunch() {
         <span className="state"><PhaseMark phase={Math.min(Math.max(l.phase - 1, 0), 3) as 0 | 1 | 2 | 3} size={24} /> {PHASE_LABEL[l.phase]}</span>
       </div>
 
-      {hasImage === false && w.account?.toLowerCase() === l.creator.toLowerCase() && !w.wrongChain && <ImageSetter launch={l.address} onSaved={() => setImageV(Date.now())} />}
+      {(details || hasImage !== null) && (
+        <div className="inst-about stack">
+          {details && <TokenDetails d={details} />}
+          <Share l={l} />
+          {hasImage !== null && w.account?.toLowerCase() === l.creator.toLowerCase() && !w.wrongChain && (
+            <ProfileEditor launch={l.address} needsImage={!hasImage} current={details} onSaved={(d) => {
+              setImageV(Date.now());
+              if (d) setSaved(d);
+            }} />
+          )}
+        </div>
+      )}
 
       <div className="inst-body">
         <dl className="rows num">
@@ -306,7 +266,8 @@ export function LiveLaunch() {
           {row("Revealed", <>{String(l.revealCount)} of {String(l.commitCount)}</>)}
           {row("Revealed demand", l.phase <= 1 ? "Hidden" : <>{bnb(l.demand)} BNB</>)}
           {row(settled ? "Settlement price" : "Price so far", price ? <>{price} BNB</> : "Not set")}
-          {row("Contract", explorer("address", l.address) ? <a href={explorer("address", l.address)} target="_blank" rel="noreferrer">{short(l.address)}</a> : short(l.address))}
+          {row("Token", explorer("address", l.token) ? <a href={explorer("address", l.token)} target="_blank" rel="noreferrer">{short(l.token)}</a> : short(l.token))}
+          {row("Launch contract", explorer("address", l.address) ? <a href={explorer("address", l.address)} target="_blank" rel="noreferrer">{short(l.address)}</a> : short(l.address))}
         </dl>
 
         <div className="action">
@@ -424,6 +385,7 @@ export function LiveLaunch() {
         </div>
       </div>
       <p className="inst-foot">Read directly from the launch contract. Figures refresh every few seconds.</p>
+      {settled && <Market l={l} />}
     </div>
   );
 }

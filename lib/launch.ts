@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { erc20Abi, formatEther, type Address } from "viem";
 import { factoryAbi, launchAbi } from "./abi";
 import { FACTORY, publicClient } from "./chain";
+import { readMarket } from "./market";
 
 export type LaunchInfo = {
   address: Address;
@@ -93,6 +94,7 @@ function usePolled<T>(read: (() => Promise<T>) | null, key: string): State<T> {
 }
 
 export const useLaunch = (address: Address | null) => usePolled(address && publicClient ? () => readLaunch(address) : null, address ?? "");
+export const useMarket = (token: Address | null, pair: Address | null) => usePolled(token && pair && publicClient ? () => readMarket(token, pair) : null, `market:${pair}`);
 export const useBid = (launch: Address | null, buyer: Address | null) => usePolled(launch && buyer && publicClient ? () => readBid(launch, buyer) : null, `${launch}:${buyer}`);
 
 /** Every launch the factory has made, newest first. With a wallet, also that wallet's bid in each. */

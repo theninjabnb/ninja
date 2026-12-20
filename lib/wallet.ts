@@ -74,6 +74,13 @@ export function signer(): WalletClient | null {
   return p ? createWalletClient({ chain: CHAIN, transport: custom(p), account }) : null;
 }
 
+/** Asks the browser wallet to list a token. Resolves to false when the wallet declines. */
+export async function watchToken(address: Address, symbol: string, image: string): Promise<boolean> {
+  const p = provider();
+  if (!p) throw new Error("No wallet found. Install a browser wallet such as MetaMask.");
+  return !!(await p.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: { address, symbol: symbol.slice(0, 11), decimals: 18, image } } as unknown as unknown[] }));
+}
+
 /** Turn a wallet or contract error into one plain sentence. */
 export function explain(e: unknown): string {
   const m = (e as { shortMessage?: string; message?: string })?.shortMessage ?? (e as Error)?.message ?? "Something went wrong.";
