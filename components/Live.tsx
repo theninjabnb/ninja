@@ -7,6 +7,7 @@ import { isAddress, type Address } from "viem";
 import { launchAbi } from "@/lib/abi";
 import { CHAIN, CHAIN_LABEL, IS_TEST, LIVE, explorer, publicClient, short } from "@/lib/chain";
 import { createChainKit, download, readChainKit, storeKit, storedKit, type ChainKit } from "@/lib/kit";
+import { imageUrl, prepareImage, uploadImage } from "@/lib/image";
 import { PHASE_LABEL, bnb, useBid, useLaunch, useLaunches, type LaunchInfo } from "@/lib/launch";
 import { fmt, fmtPrice, parseUnits } from "@/lib/settlement";
 import { explain, signer, useWallet } from "@/lib/wallet";
@@ -19,6 +20,91 @@ const row = (k: string, v: React.ReactNode) => (
     <dd>{v}</dd>
   </div>
 );
+
+/** A launch's picture, or its first letter when it has none. */
+export function TokenImage({ launch, symbol, size = 56, v = 0, onState }: { launch: string; symbol: string; size?: number; v?: number; onState?: (has: boolean) => void }) {
+  const [state, setState] = useState<{ key: string; has: boolean | null }>({ key: "", has: null });
+  const key = `${launch}:${v}`;
+  const has = state.key === key ? state.has : null;
+  const done = (ok: boolean) => {
+    setState({ key, has: ok });
+    onState?.(ok);
+  };
+  return (
+    <span className="token-img" style={{ width: size, height: size, fontSize: size * 0.42 }} aria-hidden="true">
+      {has !== true && (symbol[0] ?? "").toUpperCase()}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {has !== false && <img key={key} src={`${imageUrl(launch)}${v ? `?v=${v}` : ""}`} alt="" width={size} height={size} hidden={has !== true} onLoad={() => done(true)} onError={() => done(false)} />}
+    </span>
+  );
+}
+
+/** Lets a creator choose a picture. Hands back a square image ready to send. */
+export function ImagePicker({ value, onChange }: { value: Blob | null; onChange: (b: Blob | null) => void }) {
+  const [err, setErr] = useState("");
+  const [url, setUrl] = useState("");
+  return (
+    <div className="img-pick">
+      <span className="token-img" style={{ width: 72, height: 72 }} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {value && url && <img src={url} alt="" width={72} height={72} />}
+      </span>
+      <div className="stack">
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          aria-label="Token image"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            setErr("");
+            if (!f) return onChange(null);
+            prepareImage(f).then((b) => {
+              if (url) URL.revokeObjectURL(url);
+              setUrl(URL.createObjectURL(b));
+              onChange(b);
+            }, (x) => {
+              onChange(null);
+              setErr((x as Error).message);
+            });
+          }}
+        />
+        <span className="small muted">PNG, JPEG or WebP. It is cropped to a square and shrunk to 512 pixels.</span>
+        {err && <span className="err">{err}</span>}
+      </div>
+    </div>
+  );
+}
+
+/** Shown to a launch's creator while the launch has no picture. */
+function ImageSetter({ launch, onSaved }: { launch: Address; onSaved: () => void }) {
+  const [image, setImage] = useState<Blob | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  async function save() {
+    const s = signer();
+    if (!s || !image) return;
+    setBusy(true);
+    setMsg("");
+    try {
+      await uploadImage(launch, image, s);
+      onSaved();
+    } catch (e) {
+      setMsg(explain(e));
+    }
+    setBusy(false);
+  }
+  return (
+    <div className="note stack">
+      <strong>This launch has no token image.</strong>
+      <ImagePicker value={image} onChange={setImage} />
+      <p className="small">Your wallet will ask for a signature, which costs nothing. The image is kept by this website, not on chain, and cannot be changed once saved.</p>
+      <div className="btn-row">
+        <button type="button" className="btn" disabled={!image || busy} onClick={save}>{busy ? "Waiting for your wallet" : "Save token image"}</button>
+      </div>
+      {msg && <p role="status">{msg}</p>}
+    </div>
+  );
+}
 
 /** Header button: connect, switch network, or show the connected wallet. Hidden until contracts are configured. */
 export function WalletButton() {
@@ -76,8 +162,13 @@ function Card({ l, mine }: { l: LaunchInfo; mine?: string }) {
     <li>
       <Link href={`/launch?a=${l.address}`} className="launch-card">
         <span className="state"><PhaseMark phase={Math.min(Math.max(l.phase - 1, 0), 3) as 0 | 1 | 2 | 3} size={22} /> {PHASE_LABEL[l.phase]}</span>
-        <h3>{l.name}</h3>
-        <span className="muted num">{l.symbol}</span>
+        <span className="card-id">
+          <TokenImage launch={l.address} symbol={l.symbol} size={48} />
+          <span>
+            <h3>{l.name}</h3>
+            <span className="muted num">{l.symbol}</span>
+          </span>
+        </span>
         <dl className="rows num">
           {row("Raise cap", <>{bnb(l.raiseCap)} BNB</>)}
           {row("Commitments", String(l.commitCount))}
@@ -113,6 +204,8 @@ export function LiveLaunch() {
   const [msg, setMsg] = useState("");
   const [loaded, setLoaded] = useState<ChainKit | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const [hasImage, setHasImage] = useState<boolean | null>(null);
+  const [imageV, setImageV] = useState(0);
 
   if (!LIVE) return <p className="note">Launches are not available in this build: no contracts are configured.</p>;
   if (!address) return <p className="note">This link does not contain a launch address.</p>;
@@ -184,12 +277,17 @@ export function LiveLaunch() {
   return (
     <div className="instrument live" data-phase={Math.min(Math.max(l.phase - 1, 0), 3)}>
       <div className="inst-head">
-        <div>
-          <h3>{l.name}</h3>
-          <span className="muted num">{l.symbol}</span>
+        <div className="card-id">
+          <TokenImage launch={l.address} symbol={l.symbol} size={64} v={imageV} onState={setHasImage} />
+          <div>
+            <h3>{l.name}</h3>
+            <span className="muted num">{l.symbol}</span>
+          </div>
         </div>
         <span className="state"><PhaseMark phase={Math.min(Math.max(l.phase - 1, 0), 3) as 0 | 1 | 2 | 3} size={24} /> {PHASE_LABEL[l.phase]}</span>
       </div>
+
+      {hasImage === false && w.account?.toLowerCase() === l.creator.toLowerCase() && !w.wrongChain && <ImageSetter launch={l.address} onSaved={() => setImageV(Date.now())} />}
 
       <div className="inst-body">
         <dl className="rows num">

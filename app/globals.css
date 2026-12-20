@@ -620,3 +620,12 @@ span.wallet { display: inline-grid; place-items: center; border: 1px solid var(-
 @media (max-width: 760px) { .nav-end .wallet { display: none; } }
 .nav-end .btn, .nav-end .lang-toggle { white-space: nowrap; }
 @media (max-width: 1180px) { .nav-end .wallet { display: none; } }
+
+/* token images */
+.token-img { display: inline-grid; place-items: center; flex: none; overflow: hidden; border-radius: 50%; background: var(--ink); color: var(--yellow, #f0b90b); font-weight: 700; line-height: 1; }
+.token-img img { width: 100%; height: 100%; object-fit: cover; grid-area: 1 / 1; }
+.card-id { display: flex; align-items: center; gap: 14px; margin: 0; }
+.launch-card .card-id { margin-top: 10px; }
+.launch-card .card-id h3 { margin-top: 0; }
+.img-pick { display: flex; align-items: center; gap: 16px; font-weight: 400; }
+.img-pick input[type="file"] { min-height: 0; padding: 8px; }

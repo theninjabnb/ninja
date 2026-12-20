@@ -92,6 +92,7 @@ export function Limits() {
     ["Someone can settle and buy in one step", "Settling opens the pool. A bot can settle and buy in the same transaction, before buyers have claimed their tokens."],
     ["Trading after opening is ordinary trading", "Once the pool is live, prices move freely and bots can trade like anyone else."],
     ["Big bids can crowd a launch", "When demand passes the cap everyone is scaled back equally, which rewards bidding high."],
+    ["Token images are kept by this website", "A token's picture is not on chain. It is stored by this site, set once by the launch's creator, and is not checked by anyone. It says nothing about the token."],
   ];
   return (
     <div className="limits">

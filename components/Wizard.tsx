@@ -8,7 +8,9 @@ import { CHAIN, CHAIN_LABEL, FACTORY, LIVE, publicClient } from "@/lib/chain";
 import { download } from "@/lib/kit";
 import { bnb } from "@/lib/launch";
 import { fmt, fmtPrice, parseUnits } from "@/lib/settlement";
+import { uploadImage } from "@/lib/image";
 import { explain, signer, useWallet } from "@/lib/wallet";
+import { ImagePicker, TokenImage } from "./Live";
 
 const FIELDS = {
   name: ["Token name", "", "text"],
@@ -45,6 +47,9 @@ export function Wizard() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [made, setMade] = useState<Address | null>(null);
+  const [image, setImage] = useState<Blob | null>(null);
+  const [imageState, setImageState] = useState<"" | "saving" | "saved" | "failed">("");
+  const [imageMsg, setImageMsg] = useState("");
   const n = (k: Key) => parseUnits(v[k]);
 
   useEffect(() => {
@@ -81,6 +86,7 @@ export function Wizard() {
   const show = (k: Key, unit = "") => (errors[k] ? "Not set" : `${FIELDS[k][2] === "num" ? fmt(n(k)!, 0) : v[k]}${unit}`);
 
   const summary: [string, string][] = [
+    ["Token image", image ? "Chosen" : "None"],
     ["Token", errors.name ? "Not set" : `${v.name}${errors.symbol ? "" : ` (${v.symbol.toUpperCase()})`}`],
     ["Total supply", show("supply")],
     ["For sale", show("sale")],
@@ -93,6 +99,21 @@ export function Wizard() {
     ["Fee for not revealing", errors.fee ? "Not set" : `${v.fee}%`],
     ["Launch fee", "None"],
   ];
+
+  // The image is saved after the launch exists, because only then is there an address to attach it to.
+  async function saveImage(launch: Address) {
+    const s = signer();
+    if (!s || !image) return;
+    setImageState("saving");
+    setImageMsg("");
+    try {
+      await uploadImage(launch, image, s);
+      setImageState("saved");
+    } catch (e) {
+      setImageState("failed");
+      setImageMsg(explain(e));
+    }
+  }
 
   async function publish() {
     const s = signer();
@@ -120,13 +141,18 @@ export function Wizard() {
       };
       const hash = await s.writeContract({ address: FACTORY, abi: factoryAbi, functionName: "createLaunch", args: [config], chain: CHAIN, account: s.account! });
       const receipt = await publicClient!.waitForTransactionReceipt({ hash });
+      let launch: Address | null = null;
       for (const log of receipt.logs) {
         try {
           const ev = decodeEventLog({ abi: factoryAbi, data: log.data, topics: log.topics });
-          if (ev.eventName === "LaunchCreated") setMade(ev.args.launch);
+          if (ev.eventName === "LaunchCreated") launch = ev.args.launch;
         } catch {}
       }
       if (receipt.status !== "success") setMsg("The transaction failed on chain.");
+      if (launch) {
+        setMade(launch);
+        if (image) void saveImage(launch);
+      }
     } catch (e) {
       setMsg(explain(e));
     }
@@ -138,6 +164,21 @@ export function Wizard() {
       <div className="panel stack">
         <h2>Your launch is published</h2>
         <p>Its rules are now permanent. Share the launch page so buyers can commit when the window opens.</p>
+        {imageState === "saving" && <p className="note" role="status">Saving the token image. Your wallet will ask for a signature, which costs nothing.</p>}
+        {imageState === "saved" && (
+          <p className="card-id" role="status">
+            <TokenImage launch={made} symbol={v.symbol} size={48} v={1} /> Token image saved.
+          </p>
+        )}
+        {imageState === "failed" && (
+          <div className="note stack" role="status">
+            <p>The launch is published, but the token image was not saved: {imageMsg}</p>
+            <div className="btn-row">
+              <button type="button" className="btn" onClick={() => saveImage(made)}>Try saving the image again</button>
+            </div>
+            <p className="small">You can also add it later from the launch page with the same wallet.</p>
+          </div>
+        )}
         <div className="btn-row">
           <Link href={`/launch?a=${made}`} className="btn btn-yellow">Open the launch page</Link>
         </div>
@@ -181,6 +222,13 @@ export function Wizard() {
             {errors[k] && (tried || FIELDS[k][2] === "num" || v[k]) && <span className="err">{errors[k]}</span>}
           </label>
         ))}
+        {step === 0 && (
+          <div className="field">
+            Token image (optional)
+            <ImagePicker value={image} onChange={setImage} />
+            <span className="small muted">Saved when you publish. It is kept by this website, not on chain, and cannot be changed afterwards.</span>
+          </div>
+        )}
         {step === 2 && guard !== null && (
           <p className="small muted">Guarded limit for every launch: <span className="num">{bnb(guard)}</span> BNB</p>
         )}
@@ -231,7 +279,7 @@ export function Wizard() {
             </div>
           ))}
         </dl>
-        <p className="small">Everything except the website becomes permanent when the launch is published. The website is not stored on chain.</p>
+        <p className="small">Everything except the website becomes permanent when the launch is published. The website and the image are not stored on chain.</p>
       </aside>
     </div>
   );
