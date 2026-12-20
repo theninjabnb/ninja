@@ -22,7 +22,7 @@ export function StatusFacts() {
         ["Network", STATUS.network],
         ["Contracts", STATUS.contracts],
         ["Factory address", MAINNET_FACTORY],
-        ["Source on BscScan", "Not verified yet"],
+        ["Source verification", "Exact match on Sourcify"],
         ["Independent audit", STATUS.audit],
         ["Funds cap per launch", STATUS.guardedCap],
         ["Liquidity", STATUS.liquidity],

@@ -39,7 +39,7 @@ export default function Developers() {
             ["Amount rule", "A revealed amount must be between half of the deposit and all of it"],
             ["Pool", "PancakeSwap V2. Tokens and wrapped BNB are sent to the pair and minted to a dead address"],
             ["Mainnet factory", MAINNET_FACTORY],
-            ["Source on BscScan", "Not verified yet"],
+            ["Source verification", "Exact match on Sourcify"],
             ["Testnet deployment", "None"],
             ["Public API or SDK", "Not planned yet"],
           ]}

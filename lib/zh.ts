@@ -788,6 +788,8 @@ export const ZH: Record<string, string> = {
   "A hard cap of 10 BNB per launch": "每次发行硬上限 10 BNB",
   "Verification": "验证",
   "Contract source verified on BscScan": "在 BscScan 上验证合约源代码",
+  "Source verification": "源代码验证",
+  "Exact match on Sourcify": "在 Sourcify 上完全匹配",
 };
 
 // Text that contains a changing number or name.
