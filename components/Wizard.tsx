@@ -1,44 +1,81 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { decodeEventLog, type Address } from "viem";
+import { factoryAbi } from "@/lib/abi";
+import { CHAIN, CHAIN_LABEL, FACTORY, LIVE, publicClient } from "@/lib/chain";
 import { download } from "@/lib/kit";
+import { bnb } from "@/lib/launch";
 import { fmt, fmtPrice, parseUnits } from "@/lib/settlement";
+import { explain, signer, useWallet } from "@/lib/wallet";
 
 const FIELDS = {
   name: ["Token name", "", "text"],
   symbol: ["Symbol", "", "text"],
   link: ["Project website (optional)", "", "text"],
   supply: ["Total supply", "1000000000", "num"],
-  sale: ["Tokens for sale", "500000000", "num"],
-  pool: ["Tokens for liquidity", "400000000", "num"],
+  sale: ["Tokens for sale", "450000000", "num"],
+  cap: ["Raise cap, BNB", "5", "num"],
+  min: ["Minimum raise, BNB", "1", "num"],
+  tiers: ["Deposit sizes, BNB, separated by commas", "0.5, 1, 2", "text"],
+  limit: ["Deposit limit, BNB", "10", "num"],
+  fee: ["Fee for not revealing, percent", "5", "num"],
+  startIn: ["Opens in, minutes", "30", "num"],
   commit: ["Commit window, hours", "24", "num"],
   reveal: ["Reveal window, hours", "12", "num"],
-  cap: ["Raise cap, BNB", "50", "num"],
 } as const;
 type Key = keyof typeof FIELDS;
 
 const STEPS: { title: string; hint: string; keys: Key[] }[] = [
   { title: "Identity", hint: "What buyers will recognise. Name and symbol become permanent.", keys: ["name", "symbol", "link"] },
-  { title: "Economics", hint: "Whatever is not sold or pooled is your creator allocation, shown openly to buyers.", keys: ["supply", "sale", "pool"] },
-  { title: "Rules", hint: "These lock when commitments open. Nobody can change them afterwards, including you.", keys: ["commit", "reveal", "cap"] },
+  { title: "Economics", hint: "The pool always receives the same number of tokens as the sale, so it opens at the price buyers paid. What is left is your creator share, locked for 30 days.", keys: ["supply", "sale", "cap", "min"] },
+  { title: "Rules", hint: "These lock the moment the launch is published. Nobody can change them afterwards, including you.", keys: ["tiers", "limit", "fee", "startIn", "commit", "reveal"] },
   { title: "Review", hint: "Read every rule once more before it becomes permanent.", keys: [] },
 ];
+const ONE = 10n ** 18n;
+const HOUR = 3600n;
 
 export function Wizard() {
+  const w = useWallet();
   const [step, setStep] = useState(0);
   const [tried, setTried] = useState(false);
   const [v, setV] = useState(() => Object.fromEntries(Object.entries(FIELDS).map(([k, f]) => [k, f[1]])) as Record<Key, string>);
+  const [guard, setGuard] = useState<bigint | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [made, setMade] = useState<Address | null>(null);
   const n = (k: Key) => parseUnits(v[k]);
 
+  useEffect(() => {
+    if (FACTORY) publicClient!.readContract({ address: FACTORY, abi: factoryAbi, functionName: "guardedLimit" }).then(setGuard, () => {});
+  }, []);
+
+  const tierList = v.tiers.split(",").map((t) => parseUnits(t));
+  const tiersOk = tierList.length >= 1 && tierList.length <= 8 && tierList.every((t, i) => t !== null && t >= ONE / 1000n && (i === 0 || t > tierList[i - 1]!));
+  const secs = (k: Key) => ((n(k) ?? 0n) * HOUR) / ONE; // hours to whole seconds
+
+  // These checks mirror the contract, so a launch that passes here is accepted there.
   const errors: Partial<Record<Key, string>> = {};
   if (!v.name.trim()) errors.name = "Give the token a name";
   if (!/^[A-Za-z0-9]{2,10}$/.test(v.symbol)) errors.symbol = "Use 2 to 10 letters or numbers";
   if (v.link && !/^https:\/\/\S+\.\S+/.test(v.link)) errors.link = "Start with https://";
-  for (const k of ["supply", "sale", "pool", "commit", "reveal", "cap"] as const) if (!n(k)) errors[k] = "Enter a number above 0";
-  if (!errors.supply && !errors.sale && !errors.pool && n("sale")! + n("pool")! > n("supply")!) errors.pool = "Sale and liquidity add up to more than the supply";
+  for (const k of ["supply", "sale", "cap", "min", "limit", "startIn", "commit", "reveal"] as const) if (!n(k)) errors[k] = "Enter a number above 0";
+  if (n("fee") === null || n("fee")! > 10n * ONE) errors.fee = "Enter a number from 0 to 10";
+  const creator = errors.supply || errors.sale ? null : n("supply")! - 2n * n("sale")!;
+  if (creator !== null && creator < 0n) errors.sale = "The sale and the pool together need twice this many tokens";
+  else if (creator !== null && creator > n("sale")! / 2n) errors.sale = "The creator share may be at most half of the tokens for sale. Sell more, or lower the supply.";
+  if (!errors.supply && n("supply")! > 5_000_000_000_000_000n * ONE) errors.supply = "This supply is too large for a pool";
+  if (!errors.min && !errors.cap && n("min")! > n("cap")!) errors.min = "The minimum is above the cap";
+  else if (!errors.min && !errors.cap && n("min")! * 10n < n("cap")!) errors.min = "The minimum must be at least a tenth of the cap";
+  if (!tiersOk) errors.tiers = "List 1 to 8 sizes from smallest to largest, each at least 0.001";
+  if (!errors.limit && !errors.cap && n("limit")! < n("cap")!) errors.limit = "The deposit limit must be at least the raise cap";
+  else if (!errors.limit && tiersOk && tierList[tierList.length - 1]! > n("limit")!) errors.limit = "The largest deposit size is above the deposit limit";
+  else if (!errors.limit && guard !== null && n("limit")! > guard) errors.limit = "This is above the guarded limit for every launch";
+  if (!errors.commit && (secs("commit") < 600n || secs("commit") > 30n * 24n * HOUR)) errors.commit = "Use between 10 minutes and 30 days";
+  if (!errors.reveal && (secs("reveal") < HOUR || secs("reveal") > 30n * 24n * HOUR)) errors.reveal = "Use between 1 hour and 30 days";
+  if (!errors.startIn && n("startIn")! > 30n * 24n * 60n * ONE) errors.startIn = "Use at most 30 days";
 
-  const creator = errors.supply || errors.sale || errors.pool ? null : n("supply")! - n("sale")! - n("pool")!;
   const bad = STEPS[step].keys.some((k) => errors[k]);
   const complete = Object.keys(errors).length === 0;
   const show = (k: Key, unit = "") => (errors[k] ? "Not set" : `${FIELDS[k][2] === "num" ? fmt(n(k)!, 0) : v[k]}${unit}`);
@@ -47,13 +84,65 @@ export function Wizard() {
     ["Token", errors.name ? "Not set" : `${v.name}${errors.symbol ? "" : ` (${v.symbol.toUpperCase()})`}`],
     ["Total supply", show("supply")],
     ["For sale", show("sale")],
-    ["For liquidity", show("pool")],
-    ["Creator share", creator === null ? "Not set" : `${fmt(creator, 0)} (${fmt((creator * 100n * 10n ** 18n) / n("supply")!, 1)}%)`],
-    ["Windows", errors.commit || errors.reveal ? "Not set" : `${v.commit} h commit, ${v.reveal} h reveal`],
-    ["Raise cap", errors.cap ? "Not set" : `${v.cap} BNB`],
+    ["For the pool", show("sale")],
+    ["Creator share, locked 30 days", creator === null || creator < 0n ? "Not set" : `${fmt(creator, 0)} (${fmt((creator * 100n * ONE) / n("supply")!, 1)}%)`],
+    ["Raise", errors.cap || errors.min ? "Not set" : `${v.min} to ${v.cap} BNB`],
     ["Price at the cap", errors.cap || errors.sale ? "Not set" : `${fmtPrice(n("cap")!, n("sale")!, 10)} BNB`],
-    ["Fees", "Not decided yet"],
+    ["Deposit sizes", errors.tiers ? "Not set" : `${v.tiers} BNB`],
+    ["Windows", errors.commit || errors.reveal ? "Not set" : `${v.commit} h commit, ${v.reveal} h reveal`],
+    ["Fee for not revealing", errors.fee ? "Not set" : `${v.fee}%`],
+    ["Launch fee", "None"],
   ];
+
+  async function publish() {
+    const s = signer();
+    if (!s || !w.account || !complete || !FACTORY) return;
+    setBusy(true);
+    setMsg("");
+    try {
+      const now = (await publicClient!.getBlock()).timestamp;
+      const commitStart = now + (n("startIn")! * 60n) / ONE + 60n; // a minute of slack for the transaction to land
+      const commitEnd = commitStart + secs("commit");
+      const config = {
+        creator: w.account,
+        name: v.name.trim(),
+        symbol: v.symbol.toUpperCase(),
+        saleTokens: n("sale")!,
+        creatorTokens: creator!,
+        raiseCap: n("cap")!,
+        minRaise: n("min")!,
+        maxTotalDeposits: n("limit")!,
+        noRevealFeeBps: (n("fee")! * 100n) / ONE,
+        tiers: tierList as bigint[],
+        commitStart,
+        commitEnd,
+        revealEnd: commitEnd + secs("reveal"),
+      };
+      const hash = await s.writeContract({ address: FACTORY, abi: factoryAbi, functionName: "createLaunch", args: [config], chain: CHAIN, account: s.account! });
+      const receipt = await publicClient!.waitForTransactionReceipt({ hash });
+      for (const log of receipt.logs) {
+        try {
+          const ev = decodeEventLog({ abi: factoryAbi, data: log.data, topics: log.topics });
+          if (ev.eventName === "LaunchCreated") setMade(ev.args.launch);
+        } catch {}
+      }
+      if (receipt.status !== "success") setMsg("The transaction failed on chain.");
+    } catch (e) {
+      setMsg(explain(e));
+    }
+    setBusy(false);
+  }
+
+  if (made)
+    return (
+      <div className="panel stack">
+        <h2>Your launch is published</h2>
+        <p>Its rules are now permanent. Share the launch page so buyers can commit when the window opens.</p>
+        <div className="btn-row">
+          <Link href={`/launch?a=${made}`} className="btn btn-yellow">Open the launch page</Link>
+        </div>
+      </div>
+    );
 
   return (
     <div className="wizard">
@@ -92,11 +181,20 @@ export function Wizard() {
             {errors[k] && (tried || FIELDS[k][2] === "num" || v[k]) && <span className="err">{errors[k]}</span>}
           </label>
         ))}
-        {step === 3 && (
+        {step === 2 && guard !== null && (
+          <p className="small muted">Guarded limit for every launch: <span className="num">{bnb(guard)}</span> BNB</p>
+        )}
+        {step === 3 && !LIVE && (
           <div className="note">
-            Launching is not possible yet: the contracts have not been written or deployed. You can save this draft as a file to come back to. <Link href="/security">See build status</Link>
+            Publishing is not possible in this build: the contracts are written and tested but not deployed. You can save this draft as a file to come back to. <Link href="/security">See build status</Link>
           </div>
         )}
+        {step === 3 && LIVE && (
+          <div className="note">
+            <strong>{CHAIN_LABEL}.</strong> Publishing creates the token and the launch contract in one transaction. It cannot be undone or edited.
+          </div>
+        )}
+        {msg && <p className="note" role="status">{msg}</p>}
         <div className="btn-row">
           {step > 0 && (
             <button type="button" className="btn btn-ghost" onClick={() => setStep(step - 1)}>
@@ -106,9 +204,19 @@ export function Wizard() {
           {step < 3 ? (
             <button className="btn">Continue</button>
           ) : (
-            <button type="button" className="btn" disabled={!complete} onClick={() => download(`${v.symbol.toUpperCase()}-launch-draft.json`, { kind: "ninja-launch-draft", ...v })}>
-              Save draft as a file
-            </button>
+            <>
+              {LIVE &&
+                (!w.account ? (
+                  <button type="button" className="btn btn-yellow" onClick={() => w.connect().catch((e) => setMsg(explain(e)))}>Connect wallet</button>
+                ) : w.wrongChain ? (
+                  <button type="button" className="btn btn-yellow" onClick={() => w.switchChain().catch((e) => setMsg(explain(e)))}>Switch network</button>
+                ) : (
+                  <button type="button" className="btn btn-yellow" disabled={!complete || busy} onClick={publish}>{busy ? "Waiting for your wallet" : "Publish launch"}</button>
+                ))}
+              <button type="button" className="btn btn-ghost" disabled={!complete} onClick={() => download(`${v.symbol.toUpperCase()}-launch-draft.json`, { kind: "ninja-launch-draft", ...v })}>
+                Save draft as a file
+              </button>
+            </>
           )}
         </div>
       </form>
@@ -123,7 +231,7 @@ export function Wizard() {
             </div>
           ))}
         </dl>
-        <p className="small">Everything except the website becomes permanent when commitments open.</p>
+        <p className="small">Everything except the website becomes permanent when the launch is published. The website is not stored on chain.</p>
       </aside>
     </div>
   );

@@ -91,7 +91,7 @@ export function DocPage({ doc }: { doc: Doc }) {
   );
 }
 
-const STATE = { now: "Here now", next: "Next", later: "After that" } as const;
+const STATE = { done: "Done", now: "Here now", next: "Next", later: "After that" } as const;
 
 export function Roadmap() {
   return (

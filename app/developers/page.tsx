@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Rows } from "@/components/Sections";
+import { MAINNET_FACTORY } from "@/lib/site";
 
 export const metadata = { title: "Developers" };
 
@@ -15,14 +16,14 @@ export default function Developers() {
   return (
     <div className="wrap page">
       <h1>Developers</h1>
-      <p className="lede">You can test the settlement arithmetic today. The contracts and their interfaces are not written yet.</p>
+      <p className="lede">The contracts are deployed on BNB Smart Chain and the code is public. They are not audited.</p>
       <section className="cols">
         <h2>Reference settlement</h2>
         <div className="prose">
           <pre><code>{CODE}</code></pre>
           <p>
             Amounts use 18 decimals and integer division. Spend is rounded down and the difference goes to the refund. Token amounts are rounded down too, so a few indivisible units can stay unsold. A wallet that does not
-            reveal has an intent of zero, so its whole deposit is refundable. <Link href="/verify">Run it on your own numbers</Link>.
+            reveal buys nothing and gets its deposit back less the launch&rsquo;s no-reveal fee. <Link href="/verify">Run it on your own numbers</Link>.
           </p>
         </div>
       </section>
@@ -31,9 +32,15 @@ export default function Developers() {
         <Rows
           variant="stack"
           items={[
-            ["Contract ABI", "Not available"],
+            ["Contracts", "NinjaFactory, NinjaLaunch and NinjaToken, in the contracts folder of the repository"],
+            ["Tests", "20 unit and fuzz tests, plus 2 that open a pool on a copy of BNB Smart Chain using the real PancakeSwap contracts"],
+            ["Contract ABI", "lib/abi.ts, generated from the compiled contracts"],
+            ["Commitment encoding", "keccak256(abi.encode(chainId, launch, buyer, amount, salt))"],
+            ["Amount rule", "A revealed amount must be between half of the deposit and all of it"],
+            ["Pool", "PancakeSwap V2. Tokens and wrapped BNB are sent to the pair and minted to a dead address"],
+            ["Mainnet factory", MAINNET_FACTORY],
+            ["Source on BscScan", "Not verified yet"],
             ["Testnet deployment", "None"],
-            ["Commitment encoding", "Not final. The demo kit uses a stand-in SHA-256 layout."],
             ["Public API or SDK", "Not planned yet"],
           ]}
         />

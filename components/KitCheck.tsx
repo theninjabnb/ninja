@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { readKit } from "@/lib/kit";
+import { readChainKit, readKit } from "@/lib/kit";
 
 export function KitCheck() {
   const [out, setOut] = useState<{ ok: boolean; text: string } | null>(null);
@@ -15,7 +15,10 @@ export function KitCheck() {
           onChange={async (e) => {
             const f = e.target.files?.[0];
             if (!f) return setOut(null);
-            const r = await readKit(await f.text());
+            const text = await f.text();
+            const real = readChainKit(text);
+            if (real) return setOut(real.valid ? { ok: true, text: "This kit is intact. Its amount and secret match its commitment." } : { ok: false, text: "This kit has been changed or damaged. Its amount and salt no longer match the commitment." });
+            const r = await readKit(text);
             setOut(
               !r
                 ? { ok: false, text: "This file is not a Ninja recovery kit." }

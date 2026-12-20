@@ -602,3 +602,21 @@ pre { margin: 0; padding: 24px; background: var(--ink); color: var(--canvas); ov
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition-duration: 0.01ms !important; }
+
+/* ---------- live launches and wallet ---------- */
+.wallet { min-height: 40px; padding: 0 14px; font-size: 0.92rem; font-weight: 600; white-space: nowrap; }
+span.wallet { display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 5px; }
+.live-note { margin-top: 20px; border: 1px solid var(--line); }
+.launch-grid { list-style: none; padding: 0; margin: clamp(28px, 4vw, 48px) 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.launch-card { display: grid; gap: 6px; height: 100%; padding: 24px; background: var(--white); color: inherit; text-decoration: none; border: 1px solid var(--line); transition: transform 0.25s var(--ease), border-color 0.25s var(--ease); }
+.launch-card:hover { transform: translateY(-3px); border-color: var(--ink); }
+.launch-card h3 { font-size: 1.5rem; margin-top: 10px; }
+.launch-card .state { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.9rem; margin: 0; width: auto; }
+.launch-card .rows { margin-top: 10px; }
+.launch-card .rows > div:last-child { border-bottom: 0; }
+.instrument.live .inst-body > .rows a { text-decoration: underline; text-underline-offset: 4px; }
+.instrument.live .action h4 { margin-bottom: 4px; }
+.roadmap > li[data-state="done"]::before { background: #85877c; }
+@media (max-width: 760px) { .nav-end .wallet { display: none; } }
+.nav-end .btn, .nav-end .lang-toggle { white-space: nowrap; }
+@media (max-width: 1180px) { .nav-end .wallet { display: none; } }

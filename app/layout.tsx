@@ -1,3 +1,4 @@
+import { IS_TEST, LIVE } from "@/lib/chain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
@@ -26,7 +27,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a href="#main" className="skip">Skip to content</a>
         <p className="status">
-          Development preview. No contracts are deployed and nothing here moves funds. <Link href="/security">See status</Link>
+          {LIVE ? (IS_TEST ? "Test version. It runs on a test network with funds that have no value." : "The contracts have not been independently audited. Only use funds you can afford to lose.") : "Development preview. No contracts are deployed and nothing here moves funds."}{" "}
+          <Link href="/security">See status</Link>
         </p>
         <Translator />
         <Nav />

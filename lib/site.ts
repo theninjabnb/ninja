@@ -3,14 +3,17 @@ export const PROJECT_NAME = "Ninja";
 
 // Honest build status shown on /security and the landing page.
 // Update these only when the underlying fact changes.
+// The factory deployed on BNB Smart Chain (chain 56) on 20 December 2026.
+export const MAINNET_FACTORY = "0x9e7e6a8292996973fc95a769d52b37ac52901ede";
+
 export const STATUS = {
-  network: "BNB Smart Chain (not deployed)",
-  contracts: "Not written yet",
-  audit: "Not started",
-  guardedCap: "To be set by founder",
-  liquidity: "V2 pool, LP burned at opening (planned)",
+  network: "BNB Smart Chain mainnet",
+  contracts: "Deployed on mainnet, not audited",
+  audit: "Not started. One internal review done",
+  guardedCap: "10 BNB per launch, fixed in the factory",
+  liquidity: "PancakeSwap V2 pool, LP burned at opening",
   flap: "In development, needs Flap audit and approval",
   openFour: "Under investigation",
-  standalone: "In development",
+  standalone: "Live on mainnet, not audited",
   zama: "Research only, not part of this version",
 } as const;

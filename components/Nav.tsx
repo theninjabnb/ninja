@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { PROJECT_NAME } from "@/lib/site";
 import { useAutoplay } from "@/lib/useAutoplay";
 import { LangToggle } from "./LangToggle";
+import { WalletButton } from "./Live";
+import { LIVE } from "@/lib/chain";
 import { Star } from "./Marks";
 import logo from "@/public/brand/ninja.svg";
 import logoOnDark from "@/public/brand/ninja-on-dark.svg";
@@ -122,6 +124,7 @@ export function Nav() {
           </div>
           <div className="nav-end">
             <LangToggle />
+            <WalletButton />
             <Link href="/create" className="btn btn-sm" onClick={hide}>
               Create a launch
             </Link>
@@ -178,7 +181,7 @@ export function Nav() {
           <p className="menu-foot">
             <strong>Move in silence. Settle in the open.</strong>
             <span>
-              Development preview. Nothing is deployed.{" "}
+              {LIVE ? "The contracts have not been audited." : "Development preview. Nothing is deployed."}{" "}
               <Link href="/security" onClick={hide}>
                 See status
               </Link>

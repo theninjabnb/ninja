@@ -139,7 +139,7 @@ export default function Home() {
         <Image src={security} alt="A yellow core held in gimbal rings inside a clear glass case with visible fixings" sizes="(min-width: 1001px) 45vw, 100vw" />
         <div>
           <h2>Don&rsquo;t take our word for it.</h2>
-          <p className="lede">Every result is meant to be recomputed from public data. Here is what you can check, and what is not built yet.</p>
+          <p className="lede">Every result is meant to be recomputed from public data. Here is what you can check today.</p>
           <Checks />
           <Rows items={[["Network", STATUS.network], ["Contracts", STATUS.contracts], ["Independent audit", STATUS.audit]]} />
           <Link href="/security" className="btn btn-ghost">Full status and known limits</Link>

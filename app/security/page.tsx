@@ -11,7 +11,7 @@ export default function Security() {
       <div className="page-top">
         <div>
           <h1>Security and build status</h1>
-          <p className="lede">This project is in development. It has not been audited and no contract is deployed on any network.</p>
+          <p className="lede">The contracts are deployed on BNB Smart Chain. They have not been independently audited. Only use funds you can afford to lose.</p>
         </div>
         <Image src={art} alt="A yellow core held in gimbal rings inside a clear glass case with visible fixings" preload sizes="(min-width: 901px) 420px, 100vw" />
       </div>
@@ -20,13 +20,17 @@ export default function Security() {
         <StatusFacts />
       </section>
       <section className="cols">
-        <h2>Rules the contracts will follow</h2>
+        <h2>Rules the contracts follow</h2>
         <Rows
           variant="prose"
           items={[
             ["No admin withdrawal of buyer funds", "Deposits leave only as accepted purchases or refunds."],
-            ["Rules lock when commitments open", "Nobody can change a launch, a commitment or a settlement result afterwards."],
-            ["A hard cap on funds per launch", "Enforced by the contract until an independent audit is complete."],
+            ["No owner and no administrator", "No contract has an owner, a pause switch or a special role."],
+            ["Rules lock when a launch is published", "Nobody can change a launch, a commitment or a settlement result afterwards."],
+            ["A hard limit on funds per launch", "Fixed in the factory when it is deployed. Raising it means deploying a new factory."],
+            ["Liquidity cannot be withdrawn", "All accepted funds go into the pool and the pool tokens are sent to a dead address."],
+            ["Creator tokens are capped and locked", "At most a fifth of the supply, released 30 days after the pool opens."],
+            ["A way out if settlement stalls", "If a launch is not settled within three days of the reveal closing, anyone can cancel it so every deposit is refunded in full."],
             ["No upgradeable proxies", "Changing the code means deploying and reviewing a new contract."],
           ]}
         />

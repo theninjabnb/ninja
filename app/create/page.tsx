@@ -10,7 +10,7 @@ export default function Create() {
       <div className="page-top">
         <div>
           <h1>Create a launch</h1>
-          <p className="lede">Set every rule once, see what it means, and keep a draft. Publishing opens when the contracts are deployed.</p>
+          <p className="lede">Set every rule once and see what it means before it becomes permanent.</p>
         </div>
         <Image className="desk-only" src={configure} alt="Precisely stacked square plates in ceramic, yellow and clear acrylic" preload sizes="(min-width: 901px) 420px, 100vw" />
       </div>

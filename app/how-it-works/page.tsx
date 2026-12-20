@@ -24,8 +24,8 @@ export default function HowItWorks() {
             go into the liquidity pool with a fixed share of tokens, so the pool opens at the price buyers paid.
           </p>
           <p>
-            That price is only the start. Once the pool opens, anyone can trade and the price can move in either direction. The contracts are
-            not written yet; exact rounding, fees and limits will be <Link href="/developers">published with them</Link>.
+            That price is only the start. Once the pool opens, anyone can trade and the price can move in either direction. The exact
+            rounding, fees and limits are on the <Link href="/developers">developers page</Link>.
           </p>
         </div>
       </section>

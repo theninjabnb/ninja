@@ -1,0 +1,21 @@
+{
+  "name": "ninja-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@openzeppelin/contracts": "^5.6.1",
+    "@types/node": "^26.6.12",
+    "forge-std": "github:foundry-rs/forge-std#v1.17.0",
+    "hardhat": "^3.25.0",
+    "typescript": "^7.1.2",
+    "viem": "^2.58.14"
+  },
+  "scripts": {
+    "build": "hardhat build && node scripts/export-abi.mjs",
+    "test": "hardhat test solidity",
+    "test:fork": "BSC_FORK_URL=https://bsc-dataseed.bnbchain.org hardhat test solidity test/Fork.t.sol",
+    "node": "hardhat node",
+    "deploy": "node scripts/deploy.mjs"
+  }
+}

@@ -1,4 +1,4 @@
-import { STATUS } from "@/lib/site";
+import { MAINNET_FACTORY, STATUS } from "@/lib/site";
 
 /** `stack` puts each value under its label on phones. `prose` is for a short title with a sentence of explanation. */
 export function Rows({ items, variant }: { items: readonly (readonly [string, string])[]; variant?: "stack" | "prose" }) {
@@ -21,7 +21,8 @@ export function StatusFacts() {
       items={[
         ["Network", STATUS.network],
         ["Contracts", STATUS.contracts],
-        ["Contract addresses", "None, nothing is deployed"],
+        ["Factory address", MAINNET_FACTORY],
+        ["Source on BscScan", "Not verified yet"],
         ["Independent audit", STATUS.audit],
         ["Funds cap per launch", STATUS.guardedCap],
         ["Liquidity", STATUS.liquidity],
@@ -37,12 +38,12 @@ export function StatusFacts() {
 /** What a participant will be able to recompute, and where that stands today. */
 export function Checks() {
   const rows: [string, string, string][] = [
-    ["Launch parameters", "Read the locked rules before you commit", "Under development"],
+    ["Launch parameters", "Read the locked rules before you commit", "Live, not audited"],
     ["Commitment integrity", "Hash a revealed amount and salt, compare", "Demo available"],
     ["Revealed demand", "Add up every public reveal", "Demo available"],
     ["Settlement price", "Divide the accepted raise by tokens for sale", "Demo available"],
     ["Allocations and refunds", "Recompute any wallet, down to the last unit", "Demo available"],
-    ["Liquidity protection", "Follow the LP tokens to the burn address", "Planned"],
+    ["Liquidity protection", "Follow the LP tokens to the burn address", "Live, not audited"],
   ];
   return (
     <ul className="checks">
@@ -85,7 +86,10 @@ export function Limits() {
   const items: [string, string][] = [
     ["Wallet caps are not person caps", "Someone with many wallets can exceed a per-wallet limit. Hiding bids does not prevent that."],
     ["Addresses are public", "This is not anonymity. Wallets, deposits and timing are visible throughout."],
-    ["Deposit tiers leak a ceiling", "A deposit shows the most a buyer could be bidding, though not the exact amount."],
+    ["Deposit sizes leak a range", "A deposit shows that a buyer is bidding between half of it and all of it, though not the exact amount."],
+    ["Late revealers see earlier reveals", "Someone can wait, watch demand build, and then choose not to reveal. The no-reveal fee makes that cost something. It does not make it impossible."],
+    ["The creator's tokens unlock after 30 days", "A creator can hold up to a fifth of the supply. Those tokens are locked for 30 days after opening and can be sold after that."],
+    ["Someone can settle and buy in one step", "Settling opens the pool. A bot can settle and buy in the same transaction, before buyers have claimed their tokens."],
     ["Trading after opening is ordinary trading", "Once the pool is live, prices move freely and bots can trade like anyone else."],
     ["Big bids can crowd a launch", "When demand passes the cap everyone is scaled back equally, which rewards bidding high."],
   ];

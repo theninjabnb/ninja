@@ -24,7 +24,7 @@ export function Instrument() {
 
   const value = parseUnits(amount);
   const cap = parseUnits(tier)!;
-  const error = value === null ? "Enter an amount in BNB, such as 0.6" : value === 0n ? "Enter more than 0" : value > cap ? `This tier covers up to ${tier} BNB` : "";
+  const error = value === null ? "Enter an amount in BNB, such as 0.6" : value === 0n ? "Enter more than 0" : value > cap ? `This tier covers up to ${tier} BNB` : value * 2n < cap ? "The amount must be at least half of the deposit. Choose a smaller deposit." : "";
 
   const you = revealed && kit ? { wallet: "You", deposit: parseUnits(kit.tier)!, intent: parseUnits(kit.amount)! } : null;
   const others = DEMO_BIDS.filter((b) => b.reveals);
@@ -123,8 +123,8 @@ export function Instrument() {
               <p>Hidden. Others would see your {kit.tier} BNB deposit and this hash, not your amount.</p>
               <code className="hash">{kit.commitment}</code>
               <p>
-                <strong>Save your recovery kit.</strong> It holds the amount and the secret salt. Without it you cannot reveal, and you would
-                only get your deposit back.
+                <strong>Save your recovery kit.</strong> It holds the amount and the secret salt. Without it you cannot reveal: you would buy nothing
+                and pay the launch&rsquo;s no-reveal fee.
               </p>
               <div className="btn-row">
                 <button type="button" className="btn btn-yellow" onClick={() => { download("ninja-demo-kit.json", kit); setSaved(true); }}>
@@ -179,7 +179,7 @@ export function Instrument() {
                 <p className="small muted">{phase === 2 ? "You paid the same price as every other buyer." : "In a live launch you would claim tokens and withdraw your refund here."}</p>
               </>
             ) : (
-              <p>{kit ? `You did not reveal, so your full ${kit.tier} BNB deposit is refundable.` : "You did not take part in this example. Start at commit to follow your own amount through."}</p>
+              <p>{kit ? "You did not reveal, so you bought nothing. In a real launch your deposit comes back less the no-reveal fee." : "You did not take part in this example. Start at commit to follow your own amount through."}</p>
             ))}
           {msg && <p className="note" role="status">{msg}</p>}
         </div>
