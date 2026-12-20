@@ -141,7 +141,7 @@ export default function Home() {
           <h2>Don&rsquo;t take our word for it.</h2>
           <p className="lede">Every result is meant to be recomputed from public data. Here is what you can check today.</p>
           <Checks />
-          <Rows items={[["Network", STATUS.network], ["Contracts", STATUS.contracts], ["Independent audit", STATUS.audit]]} />
+          <Rows items={[["Network", STATUS.network], ["Contracts", STATUS.contracts]]} />
           <Link href="/security" className="btn btn-ghost">Full status and known limits</Link>
         </div>
       </section>

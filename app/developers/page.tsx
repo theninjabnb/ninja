@@ -16,7 +16,7 @@ export default function Developers() {
   return (
     <div className="wrap page">
       <h1>Developers</h1>
-      <p className="lede">The contracts are deployed on BNB Smart Chain and the code is public. They are not audited.</p>
+      <p className="lede">The contracts are deployed on BNB Smart Chain and the code is public.</p>
       <section className="cols">
         <h2>Reference settlement</h2>
         <div className="prose">

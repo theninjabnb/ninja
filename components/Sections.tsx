@@ -23,7 +23,6 @@ export function StatusFacts() {
         ["Contracts", STATUS.contracts],
         ["Factory address", MAINNET_FACTORY],
         ["Source verification", "Exact match on Sourcify"],
-        ["Independent audit", STATUS.audit],
         ["Funds cap per launch", STATUS.guardedCap],
         ["Liquidity", STATUS.liquidity],
         ["Standalone mode", STATUS.standalone],
@@ -38,12 +37,12 @@ export function StatusFacts() {
 /** What a participant will be able to recompute, and where that stands today. */
 export function Checks() {
   const rows: [string, string, string][] = [
-    ["Launch parameters", "Read the locked rules before you commit", "Live, not audited"],
+    ["Launch parameters", "Read the locked rules before you commit", "Live"],
     ["Commitment integrity", "Hash a revealed amount and salt, compare", "Demo available"],
     ["Revealed demand", "Add up every public reveal", "Demo available"],
     ["Settlement price", "Divide the accepted raise by tokens for sale", "Demo available"],
     ["Allocations and refunds", "Recompute any wallet, down to the last unit", "Demo available"],
-    ["Liquidity protection", "Follow the LP tokens to the burn address", "Live, not audited"],
+    ["Liquidity protection", "Follow the LP tokens to the burn address", "Live"],
   ];
   return (
     <ul className="checks">

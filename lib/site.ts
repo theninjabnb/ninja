@@ -11,12 +11,12 @@ export const IMAGE_STORE = "https://opawibwha7otlll0.public.blob.vercel-storage.
 
 export const STATUS = {
   network: "BNB Smart Chain mainnet",
-  contracts: "Deployed on mainnet, not audited",
+  contracts: "Deployed on mainnet",
   audit: "Not started. One internal review done",
   guardedCap: "10 BNB per launch, fixed in the factory",
   liquidity: "PancakeSwap V2 pool, LP burned at opening",
   flap: "In development, needs Flap audit and approval",
   openFour: "Under investigation",
-  standalone: "Live on mainnet, not audited",
+  standalone: "Live on mainnet",
   zama: "Research only, not part of this version",
 } as const;

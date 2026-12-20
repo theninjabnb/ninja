@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p>
                 <strong>Move in silence. Settle in the open.</strong>
                 <br />
-                {PROJECT_NAME} is an independent project. Not audited. Not affiliated with BNB Chain, PancakeSwap, Flap, Four.meme or Zama.
+                {PROJECT_NAME} is an independent project. Not affiliated with BNB Chain, PancakeSwap, Flap, Four.meme or Zama.
               </p>
               <nav aria-label="Footer">
                 <Link href="/launches">Explore</Link>

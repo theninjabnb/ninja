@@ -872,6 +872,16 @@ export const ZH: Record<string, string> = {
   "A token's picture, description and links are not on chain. They are stored by this site, written by the launch's creator, and are not checked by anyone. They say nothing about the token.": "代币的图片、简介和链接不在链上。它们由本网站保存，由发行的创建者填写，没有任何人审核，不能说明代币的任何情况。",
   "The contracts are deployed on BNB Smart Chain. This page shows where the build stands and what it does not solve.": "合约已部署到 BNB Smart Chain。本页说明目前的进展，以及它没有解决的问题。",
   "Yes. The contracts are live on BNB Smart Chain. You can also try the demonstration launch, which uses no real money.": "可以。合约已在 BNB Smart Chain 上线。你也可以试试演示发行，它不使用真钱。",
+  "is an independent project. Not affiliated with BNB Chain, PancakeSwap, Flap, Four.meme or Zama.": " 是一个独立项目。与 BNB Chain、PancakeSwap、Flap、Four.meme 或 Zama 均无隶属关系。",
+  "Deployed on mainnet": "已部署到主网",
+  "Live on mainnet": "已在主网上线",
+  "Live": "已上线",
+  "The contracts are deployed on BNB Smart Chain and the code is public.": "合约已部署到 BNB Smart Chain，代码是公开的。",
+  "The website and the smart contracts are written and tested, and the factory contract is deployed on BNB Smart Chain. This paper describes a launch method. It does not describe or offer a Ninja token.": "网站和智能合约已写好并通过测试，工厂合约已部署到 BNB Smart Chain。本文描述的是一种发行方法，并不描述或发售 Ninja 代币。",
+  "This is a working draft. The contracts it describes are deployed on BNB Smart Chain. Nothing here is an offer to sell anything.": "这是一份工作草案。它描述的合约已部署到 BNB Smart Chain。这里的任何内容都不构成出售要约。",
+  "The website, the simulator and the contracts exist, and the contracts pass their tests, including opening a pool against the real PancakeSwap contracts on a copy of BNB Smart Chain. The factory is deployed on BNB Smart Chain with a limit of 10 BNB per launch. See the roadmap for the order of work.": "网站、模拟器和合约都已存在，合约通过了测试，包括在 BNB Smart Chain 的副本上用真实的 PancakeSwap 合约开设资金池。工厂合约已部署到 BNB Smart Chain，每次发行上限为 10 BNB。工作顺序见路线图。",
+  "Factory deployed on BNB Smart Chain": "工厂合约已部署到 BNB Smart Chain",
+  "No. The contracts are written and have had one internal review, which is not an audit. An independent audit is planned.": "没有。合约已写好并做过一次内部审查，但这不是审计。计划进行独立审计。",
 };
 
 // Text that contains a changing number or name.
