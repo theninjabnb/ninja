@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Rows } from "@/components/Sections";
-import { MAINNET_FACTORY } from "@/lib/site";
+import { MAINNET_CAS20_FACTORY, MAINNET_FACTORY } from "@/lib/site";
 
 export const metadata = { title: "Developers" };
 
@@ -39,6 +39,8 @@ export default function Developers() {
             ["Amount rule", "A revealed amount must be between half of the deposit and all of it"],
             ["Pool", "PancakeSwap V2. Tokens and wrapped BNB are sent to the pair and minted to a dead address"],
             ["Mainnet factory", MAINNET_FACTORY],
+            ["Mainnet CAS20 factory", MAINNET_CAS20_FACTORY],
+            ["CAS20 tokens", "Created through BNB Chain's CAS20 factory with no admin, no roles and a supply cap equal to the supply"],
             ["Source verification", "Exact match on Sourcify"],
             ["Testnet deployment", "None"],
             ["Public API or SDK", "Not planned yet"],

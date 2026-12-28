@@ -1,0 +1,12 @@
+{
+  "network": "bsc",
+  "token": "cas20",
+  "chainId": 56,
+  "factory": "0x085a0ef748d25afada33b1924fcc97f9c004af6a",
+  "v2Factory": "0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73",
+  "wbnb": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
+  "guardedLimitBnb": "10",
+  "deployer": "0x2585373893f8555eABC510D2048eBAE7A3a28239",
+  "block": 142042656,
+  "note": "The deploy command was run twice. This is the first factory, the one the site uses. The second, 0xf9424364a20a80c4dfbebb0d855d698f2d65a231 (block 142042765), is an identical unused duplicate."
+}

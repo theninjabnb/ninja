@@ -5,6 +5,8 @@ export const PROJECT_NAME = "Ninja";
 // Update these only when the underlying fact changes.
 // The factory deployed on BNB Smart Chain (chain 56) on 20 December 2026.
 export const MAINNET_FACTORY = "0x9e7e6a8292996973fc95a769d52b37ac52901ede";
+// The second factory, for launches whose token is a CAS20 token with no admin. Deployed 28 December 2026.
+export const MAINNET_CAS20_FACTORY = "0x085a0ef748d25afada33b1924fcc97f9c004af6a";
 
 // Public address of the Vercel file store that holds token images.
 export const IMAGE_STORE = "https://opawibwha7otlll0.public.blob.vercel-storage.com";

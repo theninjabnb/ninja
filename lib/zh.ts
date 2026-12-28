@@ -889,6 +889,10 @@ export const ZH: Record<string, string> = {
   "The token type cannot be changed after publishing.": "代币类型在发布后无法更改。",
   "CAS20, no admin": "CAS20，无管理员",
   "This token follows BNB Chain’s CAS20 format and was created with no admin: nobody can mint more, pause it, block a wallet or seize a balance. It carries no compliance checks and is not a regulated asset.": "这个代币采用 BNB Chain 的 CAS20 格式，创建时不设管理员：没有人能增发、暂停、封禁钱包或没收余额。它不带任何合规检查，也不是受监管的资产。",
+  "CAS20 factory address": "CAS20 工厂合约地址",
+  "Mainnet CAS20 factory": "主网 CAS20 工厂合约",
+  "CAS20 tokens": "CAS20 代币",
+  "Created through BNB Chain's CAS20 factory with no admin, no roles and a supply cap equal to the supply": "通过 BNB Chain 的 CAS20 工厂创建，不设管理员、不设角色，供应上限等于供应量",
 };
 
 // Text that contains a changing number or name.

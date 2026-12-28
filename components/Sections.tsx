@@ -1,4 +1,4 @@
-import { MAINNET_FACTORY, STATUS } from "@/lib/site";
+import { MAINNET_CAS20_FACTORY, MAINNET_FACTORY, STATUS } from "@/lib/site";
 
 /** `stack` puts each value under its label on phones. `prose` is for a short title with a sentence of explanation. */
 export function Rows({ items, variant }: { items: readonly (readonly [string, string])[]; variant?: "stack" | "prose" }) {
@@ -22,6 +22,7 @@ export function StatusFacts() {
         ["Network", STATUS.network],
         ["Contracts", STATUS.contracts],
         ["Factory address", MAINNET_FACTORY],
+        ["CAS20 factory address", MAINNET_CAS20_FACTORY],
         ["Source verification", "Exact match on Sourcify"],
         ["Funds cap per launch", STATUS.guardedCap],
         ["Liquidity", STATUS.liquidity],
