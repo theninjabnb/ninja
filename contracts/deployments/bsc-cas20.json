@@ -8,5 +8,5 @@
   "guardedLimitBnb": "10",
   "deployer": "0x2585373893f8555eABC510D2048eBAE7A3a28239",
   "block": 142042656,
-  "note": "The deploy command was run twice. This is the first factory, the one the site uses. The second, 0xf9424364a20a80c4dfbebb0d855d698f2d65a231 (block 142042765), is an identical unused duplicate."
+  "note": "The deploy command was run three times. This is the first factory, the one the site uses. Two identical unused duplicates exist: 0xf9424364a20a80c4dfbebb0d855d698f2d65a231 and 0x8ddbc1eaf9a7a4006237213d66fbd4fb13cc3522."
 }
