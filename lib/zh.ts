@@ -882,6 +882,13 @@ export const ZH: Record<string, string> = {
   "The website, the simulator and the contracts exist, and the contracts pass their tests, including opening a pool against the real PancakeSwap contracts on a copy of BNB Smart Chain. The factory is deployed on BNB Smart Chain with a limit of 10 BNB per launch. See the roadmap for the order of work.": "网站、模拟器和合约都已存在，合约通过了测试，包括在 BNB Smart Chain 的副本上用真实的 PancakeSwap 合约开设资金池。工厂合约已部署到 BNB Smart Chain，每次发行上限为 10 BNB。工作顺序见路线图。",
   "Factory deployed on BNB Smart Chain": "工厂合约已部署到 BNB Smart Chain",
   "No. The contracts are written and have had one internal review, which is not an audit. An independent audit is planned.": "没有。合约已写好并做过一次内部审查，但这不是审计。计划进行独立审计。",
+  "Token type": "代币类型",
+  "Standard": "标准",
+  "An ordinary fixed-supply token, as every Ninja launch has used so far.": "普通的固定供应量代币，Ninja 至今的每次发行都用这种。",
+  "The same launch, with the token made in BNB Chain’s CAS20 format. It is created with no admin, so nobody can mint more, pause it, block a wallet or seize a balance. It carries no compliance checks.": "发行方式相同，但代币采用 BNB Chain 的 CAS20 格式。它创建时不设管理员，所以没有人能增发、暂停、封禁钱包或没收余额。它不带任何合规检查。",
+  "The token type cannot be changed after publishing.": "代币类型在发布后无法更改。",
+  "CAS20, no admin": "CAS20，无管理员",
+  "This token follows BNB Chain’s CAS20 format and was created with no admin: nobody can mint more, pause it, block a wallet or seize a balance. It carries no compliance checks and is not a regulated asset.": "这个代币采用 BNB Chain 的 CAS20 格式，创建时不设管理员：没有人能增发、暂停、封禁钱包或没收余额。它不带任何合规检查，也不是受监管的资产。",
 };
 
 // Text that contains a changing number or name.

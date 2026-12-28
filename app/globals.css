@@ -644,3 +644,15 @@ span.wallet { display: inline-grid; place-items: center; border: 1px solid var(-
 .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .tabs button .num { opacity: 0.7; margin-left: 4px; }
 @media (max-width: 760px) { .market .chart { height: 420px; } }
+
+/* token type */
+.kind { display: inline-block; margin-left: 8px; padding: 2px 8px; border: 1px solid var(--ink); border-radius: 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; vertical-align: middle; }
+.kind-pick { border: 0; padding: 0; margin: 0; }
+.kind-pick legend { padding: 0; font-weight: 500; margin-bottom: 7px; }
+.kind-pick label { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; background: var(--white); border: 1px solid #a9aa9d; border-radius: 5px; font-weight: 400; cursor: pointer; }
+.kind-pick label:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.kind-pick input[type="radio"] { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 4px 0 0; flex: none; accent-color: var(--ink); }
+.kind-pick label > span { flex: 1; min-width: 0; }
+.kind-pick { display: grid; gap: 8px; }
+.kind-pick strong { display: block; }
+p.inst-about { margin: 0; }

@@ -4,3 +4,4 @@ cache
 dist
 .env*
 deployments/local.json
+deployments/local-cas20.json

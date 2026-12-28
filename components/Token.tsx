@@ -218,7 +218,7 @@ export function Share({ l }: { l: LaunchInfo }) {
 
 /** Shown once the pool is open: live price, value, liquidity, a chart and where to trade. */
 export function Market({ l }: { l: LaunchInfo }) {
-  const m = useMarket(l.token, l.pair).data;
+  const m = useMarket(l.address, l.token, l.pair).data;
   const [msg, setMsg] = useState("");
   const link = (kind: "address", a: string) => (explorer(kind, a) ? <a href={explorer(kind, a)} target="_blank" rel="noreferrer">{short(a)}</a> : short(a));
   const both = (amount: bigint) => <>{bnb(amount, 4)} BNB{m?.bnbUsd ? ` (${usd(amount, m.bnbUsd)})` : ""}</>;

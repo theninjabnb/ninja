@@ -2,8 +2,8 @@
 
 // Reads a token's pool straight from PancakeSwap once it is open: price, liquidity and market value.
 import { erc20Abi, parseAbi, type Address } from "viem";
-import { factoryAbi } from "./abi";
-import { CHAIN, FACTORY, publicClient } from "./chain";
+import { launchAbi } from "./abi";
+import { CHAIN, publicClient } from "./chain";
 
 const pairAbi = parseAbi(["function getReserves() view returns (uint112, uint112, uint32)"]);
 const v2Abi = parseAbi(["function getPair(address, address) view returns (address)"]);
@@ -28,11 +28,11 @@ const reserves = async (pair: Address, a: Address, b: Address) => {
   return a.toLowerCase() < b.toLowerCase() ? ([r0, r1] as const) : ([r1, r0] as const);
 };
 
-export async function readMarket(token: Address, pair: Address): Promise<Market> {
+export async function readMarket(launch: Address, token: Address, pair: Address): Promise<Market> {
   const c = publicClient!;
   const [wbnb, v2, supply] = await Promise.all([
-    c.readContract({ address: FACTORY!, abi: factoryAbi, functionName: "wbnb" }),
-    c.readContract({ address: FACTORY!, abi: factoryAbi, functionName: "v2Factory" }),
+    c.readContract({ address: launch, abi: launchAbi, functionName: "wbnb" }),
+    c.readContract({ address: launch, abi: launchAbi, functionName: "v2Factory" }),
     c.readContract({ address: token, abi: erc20Abi, functionName: "totalSupply" }),
   ]);
   const [poolTokens, poolBnb] = await reserves(pair, token, wbnb);

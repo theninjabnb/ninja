@@ -4,16 +4,16 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { erc20Abi, isAddress, type Address } from "viem";
 import { LiveLaunch, TestBanner } from "@/components/Live";
-import { factoryAbi, launchAbi } from "@/lib/abi";
-import { FACTORY, publicClient } from "@/lib/chain";
+import { launchAbi } from "@/lib/abi";
+import { launchKind, publicClient } from "@/lib/chain";
 import { imageUrl } from "@/lib/profile";
 
 /** Name, symbol and picture for link previews. A launch's name and symbol never change, so this is safe to keep. */
 async function preview(address: Address) {
   "use cache";
-  if (!FACTORY || !publicClient) return null;
+  if (!publicClient) return null;
   try {
-    if (!(await publicClient.readContract({ address: FACTORY, abi: factoryAbi, functionName: "isLaunch", args: [address] }))) return null;
+    if (!(await launchKind(address))) return null;
     const token = await publicClient.readContract({ address, abi: launchAbi, functionName: "token" });
     const [name, symbol] = await Promise.all([
       publicClient.readContract({ address: token, abi: erc20Abi, functionName: "name" }),

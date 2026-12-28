@@ -80,6 +80,25 @@ It prints two values for the website. Set them where the site is hosted, then re
 
 Without these the site stays in preview mode. The testnet PancakeSwap addresses in the script were read from a router on chain; confirm them before relying on them.
 
+### CAS20 launches
+
+A second factory, `NinjaCas20Factory`, makes launches whose token is a CAS20 token (BNB Chain's Compliant Asset Standard, BEP-702) instead of a `NinjaToken`. The token is created by the chain's own CAS20 factory with no admin and no roles, the whole supply is minted to the launch, and the supply cap is set to that amount, so nobody can mint, pause, block, seize or rename it. Everything else about the launch is the same; `NinjaCas20Launch.sol` is `NinjaLaunch.sol` with only the token creation changed, so keep the two in step.
+
+These tokens use none of CAS20's compliance controls. They are not regulated assets and the site must not describe them as such.
+
+Check a whole CAS20 launch against the real chain without a key and without spending anything:
+
+    cd contracts && npm run simulate:cas20
+    NETWORK=bscTestnet npm run simulate:cas20
+
+Deploy the CAS20 factory (a separate contract; the standard factory is not touched):
+
+    TOKEN=cas20 NETWORK=bscTestnet DEPLOYER_KEY=0x... GUARDED_LIMIT_BNB=5 node scripts/deploy.mjs
+
+Then add `NEXT_PUBLIC_CAS20_FACTORY_ADDRESS=0x...` to the site's settings. Without it the site offers only the standard token.
+
+The Solidity unit tests cover `NinjaLaunch` only. The CAS20 variant is covered by the simulation above, because a local chain does not have CAS20 built in.
+
 ### Trying it locally
 
     cd contracts && npx hardhat node --port 8599

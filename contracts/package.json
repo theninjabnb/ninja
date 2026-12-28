@@ -16,6 +16,7 @@
     "test": "hardhat test solidity",
     "test:fork": "BSC_FORK_URL=https://bsc-dataseed.bnbchain.org hardhat test solidity test/Fork.t.sol",
     "node": "hardhat node",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "simulate:cas20": "node scripts/simulate-cas20.mjs"
   }
 }

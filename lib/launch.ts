@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { erc20Abi, formatEther, type Address } from "viem";
 import { factoryAbi, launchAbi } from "./abi";
-import { FACTORY, publicClient } from "./chain";
+import { FACTORIES, launchKind, publicClient, type TokenKind } from "./chain";
 import { readMarket } from "./market";
 
 export type LaunchInfo = {
@@ -20,8 +20,10 @@ export type LaunchInfo = {
   maxTotalDeposits: bigint;
   noRevealFeeBps: bigint;
   openedAt: number;
-  /** False when this address was not made by the Ninja factory. */
+  /** False when this address was not made by a Ninja factory. */
   genuine: boolean;
+  /** "cas20" when the token is a CAS20 token with no admin, otherwise the standard token. */
+  kind: TokenKind;
   commitStart: number;
   commitEnd: number;
   revealEnd: number;
@@ -55,10 +57,10 @@ export async function readLaunch(address: Address): Promise<LaunchInfo> {
       r<Address>("token"), r<Address>("creator"), r<bigint>("saleTokens"), r<bigint>("creatorTokens"), r<bigint>("raiseCap"), r<bigint>("minRaise"), r<bigint>("maxTotalDeposits"),
       r<bigint>("commitStart"), r<bigint>("commitEnd"), r<bigint>("revealEnd"), r<readonly bigint[]>("tiers"), r<bigint>("totalDeposits"), r<bigint>("commitCount"), r<bigint>("revealCount"),
       r<bigint>("demand"), r<bigint>("accepted"), r<Address>("pair"), r<number>("phase"), c.getBlock(), r<bigint>("noRevealFeeBps"), r<bigint>("openedAt"),
-      c.readContract({ address: FACTORY!, abi: factoryAbi, functionName: "isLaunch", args: [address] }),
+      launchKind(address),
     ]);
   const [name, symbol] = await Promise.all([c.readContract({ address: token, abi: erc20Abi, functionName: "name" }), c.readContract({ address: token, abi: erc20Abi, functionName: "symbol" })]);
-  return { address, token, creator, name, symbol, saleTokens, creatorTokens, raiseCap, minRaise, maxTotalDeposits, commitStart: Number(commitStart), commitEnd: Number(commitEnd), revealEnd: Number(revealEnd), tiers, totalDeposits, commitCount, revealCount, demand, accepted, pair, phase: Number(phase), now: Number(block.timestamp), noRevealFeeBps, openedAt: Number(openedAt), genuine };
+  return { address, token, creator, name, symbol, saleTokens, creatorTokens, raiseCap, minRaise, maxTotalDeposits, commitStart: Number(commitStart), commitEnd: Number(commitEnd), revealEnd: Number(revealEnd), tiers, totalDeposits, commitCount, revealCount, demand, accepted, pair, phase: Number(phase), now: Number(block.timestamp), noRevealFeeBps, openedAt: Number(openedAt), genuine: genuine !== null, kind: genuine ?? "standard" };
 }
 
 export async function readBid(launch: Address, buyer: Address): Promise<MyBid | null> {
@@ -94,17 +96,18 @@ function usePolled<T>(read: (() => Promise<T>) | null, key: string): State<T> {
 }
 
 export const useLaunch = (address: Address | null) => usePolled(address && publicClient ? () => readLaunch(address) : null, address ?? "");
-export const useMarket = (token: Address | null, pair: Address | null) => usePolled(token && pair && publicClient ? () => readMarket(token, pair) : null, `market:${pair}`);
+export const useMarket = (launch: Address, token: Address | null, pair: Address | null) => usePolled(token && pair && publicClient ? () => readMarket(launch, token, pair) : null, `market:${pair}`);
 export const useBid = (launch: Address | null, buyer: Address | null) => usePolled(launch && buyer && publicClient ? () => readBid(launch, buyer) : null, `${launch}:${buyer}`);
 
 /** Every launch the factory has made, newest first. With a wallet, also that wallet's bid in each. */
 export function useLaunches(buyer: Address | null = null) {
   return usePolled(
-    FACTORY && publicClient
+    FACTORIES.length && publicClient
       ? async () => {
-          const all = await publicClient!.readContract({ address: FACTORY!, abi: factoryAbi, functionName: "launchesPage", args: [0n, 200n] });
-          const list = await Promise.all([...all].reverse().map(async (a) => ({ info: await readLaunch(a), bid: buyer ? await readBid(a, buyer) : null })));
-          return list;
+          const pages = await Promise.all(FACTORIES.map((f) => publicClient!.readContract({ address: f.address, abi: factoryAbi, functionName: "launchesPage", args: [0n, 200n] })));
+          const list = await Promise.all(pages.flat().map(async (a) => ({ info: await readLaunch(a), bid: buyer ? await readBid(a, buyer) : null })));
+          // Launches from both factories, newest first.
+          return list.sort((x, y) => y.info.commitStart - x.info.commitStart);
         }
       : null,
     `list:${buyer}`,

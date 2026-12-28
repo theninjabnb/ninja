@@ -83,6 +83,7 @@ function Card({ l, mine }: { l: LaunchInfo; mine?: string }) {
           <span>
             <h3>{l.name}</h3>
             <span className="muted num">{l.symbol}</span>
+            {l.kind === "cas20" && <span className="kind">CAS20</span>}
           </span>
         </span>
         <dl className="rows num">
@@ -231,11 +232,13 @@ export function LiveLaunch() {
           <div>
             <h3>{l.name}</h3>
             <span className="muted num">{l.symbol}</span>
+            {l.kind === "cas20" && <span className="kind">CAS20</span>}
           </div>
         </div>
         <span className="state"><PhaseMark phase={Math.min(Math.max(l.phase - 1, 0), 3) as 0 | 1 | 2 | 3} size={24} /> {PHASE_LABEL[l.phase]}</span>
       </div>
 
+      {l.kind === "cas20" && <p className="inst-about small">This token follows BNB Chain&rsquo;s CAS20 format and was created with no admin: nobody can mint more, pause it, block a wallet or seize a balance. It carries no compliance checks and is not a regulated asset.</p>}
       {(details || hasImage !== null) && (
         <div className="inst-about stack">
           {details && <TokenDetails d={details} />}
@@ -266,6 +269,7 @@ export function LiveLaunch() {
           {row("Revealed", <>{String(l.revealCount)} of {String(l.commitCount)}</>)}
           {row("Revealed demand", l.phase <= 1 ? "Hidden" : <>{bnb(l.demand)} BNB</>)}
           {row(settled ? "Settlement price" : "Price so far", price ? <>{price} BNB</> : "Not set")}
+          {row("Token type", l.kind === "cas20" ? "CAS20, no admin" : "Standard")}
           {row("Token", explorer("address", l.token) ? <a href={explorer("address", l.token)} target="_blank" rel="noreferrer">{short(l.token)}</a> : short(l.token))}
           {row("Launch contract", explorer("address", l.address) ? <a href={explorer("address", l.address)} target="_blank" rel="noreferrer">{short(l.address)}</a> : short(l.address))}
         </dl>

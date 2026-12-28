@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { decodeEventLog, type Address } from "viem";
 import { factoryAbi } from "@/lib/abi";
-import { CHAIN, CHAIN_LABEL, FACTORY, LIVE, publicClient } from "@/lib/chain";
+import { CAS20_FACTORY, CHAIN, CHAIN_LABEL, FACTORY, LIVE, publicClient, type TokenKind } from "@/lib/chain";
 import { download } from "@/lib/kit";
 import { bnb } from "@/lib/launch";
 import { fmt, fmtPrice, parseUnits } from "@/lib/settlement";
@@ -42,7 +42,10 @@ export function Wizard() {
   const [step, setStep] = useState(0);
   const [tried, setTried] = useState(false);
   const [v, setV] = useState(() => Object.fromEntries(Object.entries(FIELDS).map(([k, f]) => [k, f[1]])) as Record<Key, string>);
-  const [guard, setGuard] = useState<bigint | null>(null);
+  const [kind, setKind] = useState<TokenKind>("standard");
+  const target = kind === "cas20" ? CAS20_FACTORY : FACTORY;
+  const [guards, setGuards] = useState<Partial<Record<TokenKind, bigint>>>({});
+  const guard = guards[kind] ?? null;
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [made, setMade] = useState<Address | null>(null);
@@ -53,8 +56,8 @@ export function Wizard() {
   const n = (k: Key) => parseUnits(v[k]);
 
   useEffect(() => {
-    if (FACTORY) publicClient!.readContract({ address: FACTORY, abi: factoryAbi, functionName: "guardedLimit" }).then(setGuard, () => {});
-  }, []);
+    if (target) publicClient!.readContract({ address: target, abi: factoryAbi, functionName: "guardedLimit" }).then((g) => setGuards((p) => ({ ...p, [kind]: g })), () => {});
+  }, [kind, target]);
 
   const tierList = v.tiers.split(",").map((t) => parseUnits(t));
   const tiersOk = tierList.length >= 1 && tierList.length <= 8 && tierList.every((t, i) => t !== null && t >= ONE / 1000n && (i === 0 || t > tierList[i - 1]!));
@@ -87,6 +90,7 @@ export function Wizard() {
   const show = (k: Key, unit = "") => (errors[k] ? "Not set" : `${FIELDS[k][2] === "num" ? fmt(n(k)!, 0) : v[k]}${unit}`);
 
   const summary: [string, string][] = [
+    ...(CAS20_FACTORY ? [["Token type", kind === "cas20" ? "CAS20, no admin" : "Standard"] as [string, string]] : []),
     ["Token image", image ? "Chosen" : "None"],
     ["Description and links", hasDetails(cleanDetails(details)) ? "Added" : "None"],
     ["Token", errors.name ? "Not set" : `${v.name}${errors.symbol ? "" : ` (${v.symbol.toUpperCase()})`}`],
@@ -119,7 +123,7 @@ export function Wizard() {
 
   async function publish() {
     const s = signer();
-    if (!s || !w.account || !complete || !FACTORY) return;
+    if (!s || !w.account || !complete || !target) return;
     setBusy(true);
     setMsg("");
     try {
@@ -141,7 +145,7 @@ export function Wizard() {
         commitEnd,
         revealEnd: commitEnd + secs("reveal"),
       };
-      const hash = await s.writeContract({ address: FACTORY, abi: factoryAbi, functionName: "createLaunch", args: [config], chain: CHAIN, account: s.account! });
+      const hash = await s.writeContract({ address: target, abi: factoryAbi, functionName: "createLaunch", args: [config], chain: CHAIN, account: s.account! });
       const receipt = await publicClient!.waitForTransactionReceipt({ hash });
       let launch: Address | null = null;
       for (const log of receipt.logs) {
@@ -224,6 +228,20 @@ export function Wizard() {
             {errors[k] && (tried || FIELDS[k][2] === "num" || v[k]) && <span className="err">{errors[k]}</span>}
           </label>
         ))}
+        {step === 0 && CAS20_FACTORY && (
+          <fieldset className="field kind-pick">
+            <legend>Token type</legend>
+            <label>
+              <input type="radio" name="kind" checked={kind === "standard"} onChange={() => setKind("standard")} />
+              <span><strong>Standard</strong> An ordinary fixed-supply token, as every Ninja launch has used so far.</span>
+            </label>
+            <label>
+              <input type="radio" name="kind" checked={kind === "cas20"} onChange={() => setKind("cas20")} />
+              <span><strong>CAS20</strong> The same launch, with the token made in BNB Chain&rsquo;s CAS20 format. It is created with no admin, so nobody can mint more, pause it, block a wallet or seize a balance. It carries no compliance checks.</span>
+            </label>
+            <span className="small muted">The token type cannot be changed after publishing.</span>
+          </fieldset>
+        )}
         {step === 0 && (
           <div className="field">
             Token image (optional)

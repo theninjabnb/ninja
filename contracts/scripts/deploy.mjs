@@ -5,8 +5,12 @@
 //   NETWORK=bsc          DEPLOYER_KEY=0x… CONFIRM_MAINNET=yes node scripts/deploy.mjs
 //
 // GUARDED_LIMIT_BNB sets the most BNB one launch may ever hold. It can never be changed afterwards.
+//
+// TOKEN=cas20 deploys the second factory instead: the one whose launches create CAS20 tokens with no admin.
+// It is a separate contract with its own address. The standard factory is not touched.
+// Check it first without spending anything:  node scripts/simulate-cas20.mjs
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { createPublicClient, createWalletClient, http, parseEther, formatEther } from "viem";
+import { createPublicClient, createWalletClient, http, parseEther, formatEther, keccak256, toHex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { bsc, bscTestnet, hardhat } from "viem/chains";
 
@@ -20,6 +24,10 @@ const NETWORKS = {
 const LOCAL_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 
 const name = process.env.NETWORK ?? "local";
+const cas20 = (process.env.TOKEN ?? "standard") === "cas20";
+if (!["standard", "cas20"].includes(process.env.TOKEN ?? "standard")) throw new Error("TOKEN must be standard or cas20.");
+// The chain's own CAS20 factory. A local chain does not have one, so a test stand-in is placed at the same address.
+const CAS20_FACTORY = "0xCA5f000000000000000000000000000000000000";
 const net = NETWORKS[name];
 if (!net) throw new Error(`NETWORK must be one of: ${Object.keys(NETWORKS).join(", ")}`);
 if (name === "bsc" && process.env.CONFIRM_MAINNET !== "yes") throw new Error("Mainnet deploy needs CONFIRM_MAINNET=yes. These contracts are not audited.");
@@ -48,9 +56,19 @@ if (name === "local") {
   wbnb = await deploy("mocks/MockV2.sol/MockWBNB");
   v2Factory = await deploy("mocks/MockV2.sol/MockV2Factory");
 }
-const factory = await deploy("NinjaFactory.sol/NinjaFactory", [v2Factory, wbnb, limit]);
+if (cas20 && name === "local") {
+  const mock = await deploy("mocks/MockCAS20.sol/MockCAS20Factory");
+  await pub.request({ method: "hardhat_setCode", params: [CAS20_FACTORY, await pub.getCode({ address: mock })] });
+  console.log(`Test CAS20 factory placed at ${CAS20_FACTORY}`);
+}
+if (cas20 && name !== "local") {
+  // Stop before spending anything if CAS20 token creation is not switched on for this network.
+  const on = await pub.readContract({ address: "0x7020000000000000000000000000000000000001", abi: [{ type: "function", name: "isActivated", stateMutability: "view", inputs: [{ type: "bytes32" }], outputs: [{ type: "bool" }] }], functionName: "isActivated", args: [keccak256(toHex("bsc.cas20_asset"))] });
+  if (!on) throw new Error("CAS20 Asset tokens are not switched on for this network.");
+}
+const factory = await deploy(cas20 ? "NinjaCas20Factory.sol/NinjaCas20Factory" : "NinjaFactory.sol/NinjaFactory", [v2Factory, wbnb, limit]);
 
 mkdirSync(new URL("../deployments/", import.meta.url), { recursive: true });
-const record = { network: name, chainId: net.chain.id, factory, v2Factory, wbnb, guardedLimitBnb: formatEther(limit), deployer: account.address, block: Number(await pub.getBlockNumber()) };
-writeFileSync(new URL(`../deployments/${name}.json`, import.meta.url), JSON.stringify(record, null, 2) + "\n");
-console.log(`\nFor the website:\nNEXT_PUBLIC_CHAIN_ID=${net.chain.id}\nNEXT_PUBLIC_FACTORY_ADDRESS=${factory}`);
+const record = { network: name, token: cas20 ? "cas20" : "standard", chainId: net.chain.id, factory, v2Factory, wbnb, guardedLimitBnb: formatEther(limit), deployer: account.address, block: Number(await pub.getBlockNumber()) };
+writeFileSync(new URL(`../deployments/${name}${cas20 ? "-cas20" : ""}.json`, import.meta.url), JSON.stringify(record, null, 2) + "\n");
+console.log(cas20 ? `\nFor the website, next to the settings it already has:\nNEXT_PUBLIC_CAS20_FACTORY_ADDRESS=${factory}` : `\nFor the website:\nNEXT_PUBLIC_CHAIN_ID=${net.chain.id}\nNEXT_PUBLIC_FACTORY_ADDRESS=${factory}`);

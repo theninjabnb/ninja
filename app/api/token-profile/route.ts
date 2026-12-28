@@ -2,8 +2,8 @@
 // The picture can be set once. The description and links can be replaced.
 import { put } from "@vercel/blob";
 import { isAddress, isHex } from "viem";
-import { factoryAbi, launchAbi } from "@/lib/abi";
-import { CHAIN, FACTORY, publicClient } from "@/lib/chain";
+import { launchAbi } from "@/lib/abi";
+import { CHAIN, FACTORY, launchKind, publicClient } from "@/lib/chain";
 import { IMAGE_MAX_BYTES, SIGNATURE_WINDOW, cleanDetails, detailErrors, detailsPath, imagePath, profileMessage, sha256Hex, sniffImage, type Details } from "@/lib/profile";
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   // The launch must come from the Ninja factory, and the signature must be its creator's.
   let creator: `0x${string}`;
   try {
-    if (!(await publicClient.readContract({ address: FACTORY, abi: factoryAbi, functionName: "isLaunch", args: [launch] }))) return fail(404, "That is not a Ninja launch.");
+    if (!(await launchKind(launch))) return fail(404, "That is not a Ninja launch.");
     creator = await publicClient.readContract({ address: launch, abi: launchAbi, functionName: "creator" });
   } catch {
     return fail(502, "Could not read the launch from the chain. Try again.");
