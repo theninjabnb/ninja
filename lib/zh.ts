@@ -893,6 +893,22 @@ export const ZH: Record<string, string> = {
   "Mainnet CAS20 factory": "主网 CAS20 工厂合约",
   "CAS20 tokens": "CAS20 代币",
   "Created through BNB Chain's CAS20 factory with no admin, no roles and a supply cap equal to the supply": "通过 BNB Chain 的 CAS20 工厂创建，不设管理员、不设角色，供应上限等于供应量",
+  "Launch a standard token or a CAS20 token.": "发行标准代币，或发行 CAS20 代币。",
+  "Ninja supports CAS20, BNB Chain’s Compliant Asset Standard. You pick the token type when you create a launch, and the hidden-bid sale works the same way for both.": "Ninja 支持 CAS20，即 BNB Chain 的合规资产标准。创建发行时选择代币类型，两种类型的隐藏出价发售方式完全相同。",
+  "An ordinary fixed-supply token with no owner, no minting and no transfer fee.": "普通的固定供应量代币，没有所有者，不能增发，没有转账手续费。",
+  "A token in BNB Chain’s CAS20 format, made by the chain’s own CAS20 factory. Ninja creates it with no admin, so nobody can mint more, pause it, block a wallet or seize a balance.": "采用 BNB Chain CAS20 格式的代币，由链自带的 CAS20 工厂创建。Ninja 创建时不设管理员，所以没有人能增发、暂停、封禁钱包或没收余额。",
+  "CAS20 launches on Ninja use none of the standard’s issuer controls. They carry no compliance checks and are not regulated assets.": "Ninja 上的 CAS20 发行不使用该标准的任何发行方控制功能。它们不带合规检查，也不是受监管的资产。",
+  "CAS20 launches": "CAS20 发行",
+  "Live on mainnet. Tokens are created with no admin": "已在主网上线。代币创建时不设管理员",
+  "Live, with standard and CAS20 tokens": "已上线，支持标准代币和 CAS20 代币",
+  "The website and the smart contracts are written and tested, and the factory contract is deployed on BNB Smart Chain. A launch can create a standard token or a CAS20 token, BNB Chain's Compliant Asset Standard format. This paper describes a launch method. It does not describe or offer a Ninja token.": "网站和智能合约已写好并通过测试，工厂合约已部署到 BNB Smart Chain。一次发行可以创建标准代币，也可以创建 CAS20 代币，即 BNB Chain 的合规资产标准格式。本文描述的是一种发行方法，并不描述或发售 Ninja 代币。",
+  "Ninja's own launch contracts. Live on BNB Smart Chain.": "Ninja 自己的发行合约。已在 BNB Smart Chain 上线。",
+  "A launch can create its token in BNB Chain's CAS20 format instead of the standard one. The token is made by the chain's own CAS20 factory with no admin and a supply cap equal to its supply, so nobody can mint more, pause it, block a wallet or seize a balance. These launches use none of CAS20's issuer controls: they carry no compliance checks and are not regulated assets.": "一次发行可以用 BNB Chain 的 CAS20 格式创建代币，而不是标准格式。代币由链自带的 CAS20 工厂创建，不设管理员，供应上限等于供应量，所以没有人能增发、暂停、封禁钱包或没收余额。这类发行不使用 CAS20 的任何发行方控制功能：它们不带合规检查，也不是受监管的资产。",
+  "Does Ninja support CAS20?": "Ninja 支持 CAS20 吗？",
+  "Yes. When you create a launch you can choose a CAS20 token, BNB Chain's Compliant Asset Standard format, instead of the standard token. Ninja creates it with no admin, so nobody can mint more, pause it, block a wallet or seize a balance. It carries no compliance checks and is not a regulated asset.": "支持。创建发行时，你可以选择 CAS20 代币（BNB Chain 的合规资产标准格式），而不是标准代币。Ninja 创建时不设管理员，所以没有人能增发、暂停、封禁钱包或没收余额。它不带合规检查，也不是受监管的资产。",
+  "BNB Chain's Compliant Asset Standard, a token format built into the chain. It can give an issuer controls such as blocking and seizing. Ninja creates CAS20 tokens with those controls switched off for good.": "BNB Chain 的合规资产标准，一种内置于链上的代币格式。它可以让发行方拥有封禁、没收等控制功能。Ninja 创建的 CAS20 代币永久关闭了这些功能。",
+  "CAS20 launches, with tokens created with no admin": "CAS20 发行，代币创建时不设管理员",
+  "A hidden-bid token launch mechanism for BNB Chain. Buyers commit privately, reveal together and receive the same initial price under rules anyone can verify. Supports standard and CAS20 tokens.": "面向 BNB Chain 的隐藏出价代币发行机制。买家私下承诺、一起揭示，并按任何人都能验证的规则获得相同的初始价格。支持标准代币和 CAS20 代币。",
 };
 
 // Text that contains a changing number or name.

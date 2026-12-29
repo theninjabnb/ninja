@@ -27,6 +27,7 @@ export function StatusFacts() {
         ["Funds cap per launch", STATUS.guardedCap],
         ["Liquidity", STATUS.liquidity],
         ["Standalone mode", STATUS.standalone],
+        ["CAS20 launches", STATUS.cas20],
         ["Flap Pool Launch", STATUS.flap],
         ["Four.meme OpenFour", STATUS.openFour],
         ["Zama FHE", STATUS.zama],
@@ -67,7 +68,7 @@ export function Ecosystem() {
         <li>
           <strong>Launch infrastructure</strong>
           <ul>
-            <li>Standalone<small>In development</small></li>
+            <li>Standalone<small>Live, with standard and CAS20 tokens</small></li>
             <li>Flap<small>Needs Flap&rsquo;s audit and approval</small></li>
             <li>Four.meme OpenFour<small>Under investigation</small></li>
           </ul>

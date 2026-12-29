@@ -20,5 +20,6 @@ export const STATUS = {
   flap: "In development, needs Flap audit and approval",
   openFour: "Under investigation",
   standalone: "Live on mainnet",
+  cas20: "Live on mainnet. Tokens are created with no admin",
   zama: "Research only, not part of this version",
 } as const;

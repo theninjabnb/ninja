@@ -10,7 +10,7 @@ import { PROJECT_NAME } from "@/lib/site";
 // Link previews need absolute image addresses. Set NEXT_PUBLIC_SITE_URL to the public address when deploying.
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const DESCRIPTION =
-  "A hidden-bid token launch mechanism for BNB Chain. Buyers commit privately, reveal together and receive the same initial price under rules anyone can verify.";
+  "A hidden-bid token launch mechanism for BNB Chain. Buyers commit privately, reveal together and receive the same initial price under rules anyone can verify. Supports standard and CAS20 tokens.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -46,7 +46,7 @@ const litepaper: Doc = {
       "It does not promise profit.",
     ] },
     { h: "Where it stands today" },
-    { p: "The website and the smart contracts are written and tested, and the factory contract is deployed on BNB Smart Chain. This paper describes a launch method. It does not describe or offer a Ninja token." },
+    { p: "The website and the smart contracts are written and tested, and the factory contract is deployed on BNB Smart Chain. A launch can create a standard token or a CAS20 token, BNB Chain's Compliant Asset Standard format. This paper describes a launch method. It does not describe or offer a Ninja token." },
     { note: "Want the detail? Read the whitepaper. Want to see it happen? Open the Dojo on the How it works page." },
   ],
 };
@@ -134,7 +134,8 @@ const whitepaper: Doc = {
     ] },
     { h: "12. Where Ninja can run" },
     { rows: [
-      ["Standalone", "Ninja's own launch contracts. In development."],
+      ["Standalone", "Ninja's own launch contracts. Live on BNB Smart Chain."],
+      ["CAS20 tokens", "A launch can create its token in BNB Chain's CAS20 format instead of the standard one. The token is made by the chain's own CAS20 factory with no admin and a supply cap equal to its supply, so nobody can mint more, pause it, block a wallet or seize a balance. These launches use none of CAS20's issuer controls: they carry no compliance checks and are not regulated assets."],
       ["Flap", "A possible route through Flap's launch infrastructure. It would need Flap's audit and approval."],
       ["Four.meme OpenFour", "Under investigation."],
       ["Encrypted bids", "Zama's encrypted computation could one day hide bids without a reveal step. This is research only."],
@@ -172,6 +173,7 @@ const faq: Doc = {
       ["Does Ninja stop bots?", "It removes the advantage of being fast during the launch. It does not stop bots from trading after the pool opens, and it does not stop one person from using several wallets."],
       ["Will the price go up after launch?", "Nobody can know. Ninja only sets a fair starting price. After opening, the market decides and the price can fall as well as rise."],
       ["Is there a Ninja token?", "These documents describe a launch method. They do not describe or offer a Ninja token."],
+      ["Does Ninja support CAS20?", "Yes. When you create a launch you can choose a CAS20 token, BNB Chain's Compliant Asset Standard format, instead of the standard token. Ninja creates it with no admin, so nobody can mint more, pause it, block a wallet or seize a balance. It carries no compliance checks and is not a regulated asset."],
       ["Is Ninja part of BNB Chain?", "No. Ninja is an independent project that is being built for BNB Smart Chain. It is not affiliated with or endorsed by BNB Chain."],
     ] },
   ],
@@ -199,6 +201,7 @@ const glossary: Doc = {
       ["LP burn", "Destroying the pool's ownership tokens so the liquidity cannot be taken out."],
       ["Front-running", "Seeing someone's order and getting your own in ahead of it."],
       ["Audit", "An outside security review of the contract code."],
+      ["CAS20", "BNB Chain's Compliant Asset Standard, a token format built into the chain. It can give an issuer controls such as blocking and seizing. Ninja creates CAS20 tokens with those controls switched off for good."],
     ] },
   ],
 };
@@ -211,7 +214,7 @@ export const HOME_FAQ = faq.blocks.flatMap((b) => ("qa" in b ? b.qa : [])).filte
 export const ROADMAP: { stage: string; state: "done" | "now" | "next" | "later"; items: string[] }[] = [
   { stage: "Prototype", state: "done", items: ["This website and its design", "The Dojo simulator and demonstration launch", "Settlement arithmetic with tests", "A verifier you can run by hand"] },
   { stage: "Contracts", state: "done", items: ["Commit, reveal, settlement and refund contracts, written and tested", "Code and commitment format published", "Wallet connection and live launch pages built", "Guarded limit set at 10 BNB per launch"] },
-  { stage: "Guarded mainnet", state: "now", items: ["Factory deployed on BNB Smart Chain", "A hard cap of 10 BNB per launch", "Real launches listed on Explore"] },
+  { stage: "Guarded mainnet", state: "now", items: ["Factory deployed on BNB Smart Chain", "A hard cap of 10 BNB per launch", "Real launches listed on Explore", "CAS20 launches, with tokens created with no admin"] },
   { stage: "Audit", state: "next", items: ["Independent security audit", "Fix what it finds", "Publish the full report"] },
   { stage: "Verification", state: "later", items: ["Contract source verified on BscScan", "A verifier that reads from the chain"] },
   { stage: "Beyond", state: "later", items: ["Flap and Four.meme routes, if approved", "Research into encrypted bids with no reveal step"] },

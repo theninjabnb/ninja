@@ -147,6 +147,26 @@ export default function Home() {
       </section>
 
       <section className="band">
+        <div className="wrap stack">
+          <div className="split-head">
+            <h2>Launch a standard token or a CAS20 token.</h2>
+            <p className="lede">Ninja supports CAS20, BNB Chain&rsquo;s Compliant Asset Standard. You pick the token type when you create a launch, and the hidden-bid sale works the same way for both.</p>
+          </div>
+          <Rows
+            variant="stack"
+            items={[
+              ["Standard", "An ordinary fixed-supply token with no owner, no minting and no transfer fee."],
+              ["CAS20", "A token in BNB Chain’s CAS20 format, made by the chain’s own CAS20 factory. Ninja creates it with no admin, so nobody can mint more, pause it, block a wallet or seize a balance."],
+            ]}
+          />
+          <p className="muted">CAS20 launches on Ninja use none of the standard&rsquo;s issuer controls. They carry no compliance checks and are not regulated assets.</p>
+          <div className="btn-row">
+            <Link href="/create" className="btn">Create a launch</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="band">
         <div className="wrap">
           <div className="split-head">
             <h2>Built to plug into launches that already exist.</h2>
