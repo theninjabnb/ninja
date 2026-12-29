@@ -20,6 +20,7 @@ import verify from "@/public/images/menu/verify.webp";
 import portfolio from "@/public/images/menu/portfolio.webp";
 import developers from "@/public/images/menu/developers.webp";
 import docs from "@/public/images/menu/docs.webp";
+import cas20 from "@/public/images/brand/exchange.webp";
 
 const QUICK = [
   ["/launches", "Explore"],
@@ -31,6 +32,7 @@ type Item = { href: string; label: string; note: string; art: StaticImageData };
 const MENU: Item[] = [
   { href: "/launches", label: "Explore", note: "Every launch, straight from the contracts.", art: explore },
   { href: "/create", label: "Create", note: "Set the rules once and see the price they give.", art: create },
+  { href: "/how-it-works#cas20", label: "CAS20", note: "Launch a token in BNB Chain’s CAS20 format, created with no admin.", art: cas20 },
   { href: "/how-it-works", label: "How it works", note: "Commit, reveal, settle, open. Try it in the Dojo.", art: how },
   { href: "/security", label: "Security", note: "What is built, what is not, and the known limits.", art: security },
   { href: "/verify", label: "Verify", note: "Recompute any settlement yourself.", art: verify },
@@ -154,7 +156,7 @@ export function Nav() {
               <li key={m.href} data-active={i === active} style={{ "--i": i } as CSSProperties}>
                 <Link
                   href={m.href}
-                  aria-current={path.startsWith(m.href) ? "page" : undefined}
+                  aria-current={!m.href.includes("#") && path.startsWith(m.href) ? "page" : undefined}
                   onClick={hide}
                   onPointerEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}

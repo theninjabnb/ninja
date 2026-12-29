@@ -909,6 +909,15 @@ export const ZH: Record<string, string> = {
   "BNB Chain's Compliant Asset Standard, a token format built into the chain. It can give an issuer controls such as blocking and seizing. Ninja creates CAS20 tokens with those controls switched off for good.": "BNB Chain 的合规资产标准，一种内置于链上的代币格式。它可以让发行方拥有封禁、没收等控制功能。Ninja 创建的 CAS20 代币永久关闭了这些功能。",
   "CAS20 launches, with tokens created with no admin": "CAS20 发行，代币创建时不设管理员",
   "A hidden-bid token launch mechanism for BNB Chain. Buyers commit privately, reveal together and receive the same initial price under rules anyone can verify. Supports standard and CAS20 tokens.": "面向 BNB Chain 的隐藏出价代币发行机制。买家私下承诺、一起揭示，并按任何人都能验证的规则获得相同的初始价格。支持标准代币和 CAS20 代币。",
+  "Launch a token in BNB Chain’s CAS20 format, created with no admin.": "用 BNB Chain 的 CAS20 格式发行代币，创建时不设管理员。",
+  "Standard or CAS20 token": "标准代币还是 CAS20 代币",
+  "When you create a launch you choose what kind of token it makes. Bidding, revealing, settling and claiming work exactly the same for both.": "创建发行时，你要选择它生成哪种代币。两种类型的出价、揭示、结算和领取方式完全相同。",
+  "A standard token is an ordinary fixed-supply token with no owner, no minting and no transfer fee.": "标准代币是普通的固定供应量代币，没有所有者，不能增发，没有转账手续费。",
+  "A CAS20 token uses BNB Chain’s Compliant Asset Standard, a token format built into the chain. It is made by the chain’s own CAS20 factory, not by a contract Ninja wrote. Ninja creates it with no admin, mints the whole supply to the launch and caps the supply at that amount, so nobody can mint more, pause it, block a wallet or seize a balance.": "CAS20 代币采用 BNB Chain 的合规资产标准，这是一种内置于链上的代币格式。它由链自带的 CAS20 工厂创建，而不是由 Ninja 编写的合约创建。Ninja 创建时不设管理员，把全部供应量铸造给发行合约，并把供应上限设为这个数量，所以没有人能增发、暂停、封禁钱包或没收余额。",
+  "CAS20 can give an issuer controls such as allowlists, blocking and seizing. Ninja launches switch all of those off for good. A CAS20 token launched here carries no compliance checks and is not a regulated asset.": "CAS20 可以让发行方拥有白名单、封禁和没收等控制功能。Ninja 的发行会永久关闭这些功能。在这里发行的 CAS20 代币不带合规检查，也不是受监管的资产。",
+  "Launches with a CAS20 token are marked CAS20 on the": "使用 CAS20 代币的发行会在",
+  "Explore page": "探索页面",
+  "and on their own page.": "以及它们自己的页面上标注 CAS20。",
 };
 
 // Text that contains a changing number or name.
